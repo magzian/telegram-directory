@@ -1,6 +1,8 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+const page = usePage();
+const canManageChannels = ['socials', 'admin'].includes(page.props.auth.user.role);
 </script>
 
 <template>
@@ -21,7 +23,8 @@ import { Head } from '@inertiajs/vue3';
                     class="overflow-hidden bg-white shadow-sm sm:rounded-lg"
                 >
                     <div class="p-6 text-gray-900">
-                        You're logged in!
+                        <p>Use the directory tools available to your role.</p>
+                        <Link v-if="canManageChannels" :href="route('admin.channels.index')" class="mt-4 inline-block font-semibold text-indigo-600">Open channel register →</Link>
                     </div>
                 </div>
             </div>

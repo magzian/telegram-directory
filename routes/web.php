@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ChannelRegisterController;
 use App\Http\Controllers\ChannelJoinController;
 use App\Http\Controllers\ChannelReportController;
 use App\Http\Controllers\DirectoryController;
@@ -20,6 +21,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('channels', ChannelRegisterController::class)->except('show', 'destroy');
 });
 
 require __DIR__.'/auth.php';

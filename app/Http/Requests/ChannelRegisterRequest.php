@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class ChannelRegisterRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->hasRole('socials', 'admin') ?? false;
+    }
+
+    public function rules(): array
+    {
+        $channel = $this->route('channel');
+
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'alpha_dash', 'max:255', Rule::unique('channels', 'slug')->ignore($channel)],
+            'summary' => ['required', 'string', 'max:1000'],
+            'description' => ['nullable', 'string', 'max:10000'],
+            'telegram_chat_id' => ['nullable', 'string', 'max:255', Rule::unique('channels', 'telegram_chat_id')->ignore($channel)],
+            'username' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('channels', 'username')->ignore($channel)],
+            'country_id' => ['required', 'exists:countries,id'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'locale' => ['required', 'string', 'max:10'],
+            'city' => ['nullable', 'string', 'max:255'],
+            'owner_type' => ['required', Rule::in(['exotic', 'partner'])],
+            'status' => ['required', Rule::in(['draft', 'pending_verification', 'live', 'inactive', 'unavailable', 'suspended', 'archived'])],
+            'is_featured' => ['boolean'],
+            'feature_order' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'primary_url' => ['nullable', 'url:http,https', 'max:2048'],
+            'link_is_active' => ['boolean'],
+        ];
+    }
+}
