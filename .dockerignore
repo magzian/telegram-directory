@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+!.env.docker.example
+.git
+.idea
+.vscode
+node_modules
+vendor
+public/build
+bootstrap/cache/*.php
+storage/logs
+storage/framework/cache
+storage/framework/sessions
+storage/framework/views
+database/database.sqlite
+tests
+docs
+Exotic Telegram Directory Functional Requirements.docx

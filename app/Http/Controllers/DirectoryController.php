@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Channel;
+use App\Models\Country;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class DirectoryController extends Controller
+{
+    public function home(Request $request): Response
+    {
+        return Inertia::render('Directory/Home', [
+            'countries' => Country::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
+            'featuredChannels' => $this->channels(Channel::query()->live()->where('is_featured', true)->orderBy('feature_order')),
+        ]);
+    }
+
+    public function country(Request $request, Country $country): Response
+    {
+        abort_unless($country->is_active && $country->seo_state === 'published', 404);
+
+        $channels = Channel::query()->live()->where('country_id', $country->id)
+            ->when($request->string('q')->toString(), fn ($query, $term) => $query->where(fn ($search) => $search->where('title', 'like', "%{$term}%")->orWhere('summary', 'like', "%{$term}%")))
+            ->when($request->string('ownership')->toString(), fn ($query, $ownership) => $query->where('owner_type', $ownership))
+            ->orderByRaw("case when owner_type = 'exotic' then 0 else 1 end")
+            ->orderByDesc('is_featured')->orderBy('feature_order');
+
+        return Inertia::render('Directory/Country', [
+            'country' => $country->only(['name', 'slug', 'default_locale']),
+            'channels' => $this->channels($channels),
+            'filters' => $request->only(['q', 'ownership']),
+        ]);
+    }
+
+    public function channel(Channel $channel): Response
+    {
+        abort_unless($channel->status === 'live', 404);
+        $channel->load(['country:id,name,slug', 'category:id,name,slug', 'links']);
+
+        return Inertia::render('Directory/Channel', ['channel' => $this->channelPayload($channel)]);
+    }
+
+    private function channels($query): array
+    {
+        return $query->with(['country:id,name,slug', 'category:id,name'])->with('links:id,channel_id,url,is_primary,is_active,verified_at')
+            ->get()->map(fn (Channel $channel) => $this->channelPayload($channel))->all();
+    }
+
+    private function channelPayload(Channel $channel): array
+    {
+        $link = $channel->primaryLink();
+
+        return [
+            'id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'summary' => $channel->summary,
+            'description' => $channel->description, 'owner_type' => $channel->owner_type, 'is_featured' => $channel->is_featured,
+            'last_verified_at' => $channel->last_verified_at?->toIso8601String(), 'country' => $channel->country?->only(['name', 'slug']),
+            'category' => $channel->category?->only(['name', 'slug']), 'join_url' => $link?->is_active ? route('channels.join', $channel) : null,
+        ];
+    }
+}

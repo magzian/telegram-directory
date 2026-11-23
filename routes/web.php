@@ -1,0 +1,27 @@
+<?php
+
+use App\Http\Controllers\ChannelJoinController;
+use App\Http\Controllers\ChannelReportController;
+use App\Http\Controllers\DirectoryController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', [DirectoryController::class, 'home'])->name('home');
+Route::get('/channel/{channel:slug}', [DirectoryController::class, 'channel'])->name('channels.show');
+Route::get('/channel/{channel:slug}/join', ChannelJoinController::class)->middleware('throttle:60,1')->name('channels.join');
+Route::post('/channel/{channel:slug}/reports', [ChannelReportController::class, 'store'])->middleware('throttle:10,1')->name('channels.reports.store');
+
+Route::get('/dashboard', function () {
+    return Inertia::render('Dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
+
+Route::get('/{country:slug}', [DirectoryController::class, 'country'])->name('countries.show');

@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Channel extends Model
+{
+    protected $fillable = ['telegram_chat_id', 'username', 'title', 'slug', 'summary', 'description', 'locale', 'country_id', 'category_id', 'city', 'owner_type', 'status', 'is_featured', 'feature_order', 'last_verified_at'];
+
+    protected function casts(): array
+    {
+        return ['is_featured' => 'boolean', 'last_verified_at' => 'datetime'];
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function links(): HasMany
+    {
+        return $this->hasMany(ChannelLink::class);
+    }
+
+    public function snapshots(): HasMany
+    {
+        return $this->hasMany(ChannelMetricSnapshot::class);
+    }
+
+    public function scopeLive(Builder $query): void
+    {
+        $query->where('status', 'live');
+    }
+
+    public function primaryLink(): ?ChannelLink
+    {
+        return $this->links->firstWhere('is_primary', true);
+    }
+}
