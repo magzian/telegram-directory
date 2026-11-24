@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 const page = usePage();
 const canManageChannels = ['socials', 'admin'].includes(page.props.auth.user.role);
+const canModerate = ['moderator', 'admin'].includes(page.props.auth.user.role);
 </script>
 
 <template>
@@ -25,6 +26,7 @@ const canManageChannels = ['socials', 'admin'].includes(page.props.auth.user.rol
                     <div class="p-6 text-gray-900">
                         <p>Use the directory tools available to your role.</p>
                         <Link v-if="canManageChannels" :href="route('admin.channels.index')" class="mt-4 inline-block font-semibold text-indigo-600">Open channel register →</Link>
+                        <Link v-if="canModerate" :href="route('admin.moderation.index')" class="mt-4 ml-4 inline-block font-semibold text-indigo-600">Open moderation queue →</Link>
                     </div>
                 </div>
             </div>
