@@ -38,3 +38,10 @@ docker compose run --rm app php artisan migrate --seed --force
 Open `http://localhost:8080`. Use `docker compose logs -f app queue scheduler` to inspect service logs. Do not commit `.env.docker`; it contains deployment secrets.
 
 Read [architecture.md](docs/architecture.md) for context boundaries, data rules and delivery order, and [mvp-traceability.md](docs/mvp-traceability.md) for requirement coverage.
+
+
+How to give a user a role 
+
+The email used in signing in is demodev@exotic.com
+To assign with social role - 
+docker compose exec app php artisan directory:grant-role demodev@exotic.com socials

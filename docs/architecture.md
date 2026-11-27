@@ -13,10 +13,10 @@ Laravel 13 provides the server-rendered application boundary, jobs, security con
 | Context | Owns | MVP status |
 | --- | --- | --- |
 | Directory | Countries, categories, public channel profiles, discovery | Implemented foundation |
-| Channel operations | Telegram identifiers, primary links, verification, snapshots | Implemented schema; collector next |
+| Channel operations | Telegram identifiers, primary links, verification, snapshots | Channel register and reviewed CSV importer implemented; audit records next |
 | Measurement | Click rollups, future confirmed-join aggregates, KPI definitions | Join-click rollup implemented |
-| Trust | Listing status, reports, review/audit records | Report intake implemented; admin queue next |
-| Editorial | Country content, metadata, review/publish lifecycle | Schema planned; admin next |
+| Trust | Listing status, reports, review/audit records | Report intake, moderator queue and suspension implemented; audit records next |
+| Editorial | Country content, metadata, review/publish lifecycle | Schema planned; country/category administration next |
 
 ## Key data rules
 
@@ -31,7 +31,7 @@ Laravel 13 provides the server-rendered application boundary, jobs, security con
 ```text
 Visitor → country URL → live channel query → Vue/Inertia page
 Visitor → /channel/{slug}/join → daily click rollup → approved Telegram URL
-Visitor → report form → moderation report → reviewer queue (next)
+Visitor → report form → moderation report → reviewer queue → resolution or listing suspension
 ```
 
 ## Delivery order

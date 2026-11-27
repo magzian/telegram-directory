@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ChannelImportController;
 use App\Http\Controllers\Admin\ChannelRegisterController;
 use App\Http\Controllers\Admin\ModerationQueueController;
 use App\Http\Controllers\ChannelJoinController;
@@ -25,6 +26,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('channels/import', [ChannelImportController::class, 'create'])->name('channels.import.create');
+    Route::post('channels/import', [ChannelImportController::class, 'store'])->name('channels.import.store');
+    Route::get('channels/import/template', [ChannelImportController::class, 'template'])->name('channels.import.template');
     Route::resource('channels', ChannelRegisterController::class)->except('show', 'destroy');
 });
 
