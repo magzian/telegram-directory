@@ -139,4 +139,6 @@ docker compose exec app php artisan directory:launch-readiness
 
 It fails when a published country lacks local copy, a live channel has no active primary link, partner listings await review, or moderation reports remain open. It does not replace compliance approval, accessibility QA, or a backup-restore test.
 
+Read [backup recovery](backup-recovery.md) before scheduling backups or running a recovery drill.
+
 Use `admin` only for technical administrators. Socials users can manage the channel register but should not receive broader infrastructure permissions.

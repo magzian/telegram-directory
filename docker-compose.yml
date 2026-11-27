@@ -50,12 +50,29 @@ services:
     env_file: .env.docker
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - ./backups:/backups:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 12
     restart: unless-stopped
+
+  database-backup:
+    image: postgres:17-alpine
+    profiles: ["maintenance"]
+    env_file: .env.docker
+    environment:
+      PGHOST: database
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./backups:/backups
+    command: >-
+      sh -c 'set -eu; export PGPASSWORD="$${POSTGRES_PASSWORD}";
+      pg_dump --username="$${POSTGRES_USER}" --format=custom --no-owner --no-privileges
+      --file="/backups/$${POSTGRES_DB}-$$(date +%Y%m%dT%H%M%SZ).dump" "$${POSTGRES_DB}"'
 
   redis:
     image: redis:8-alpine
