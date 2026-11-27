@@ -2,14 +2,14 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ChannelCard from '../../Components/Directory/ChannelCard.vue';
-const props = defineProps({ country: Object, channels: Array, filters: Object });
+const props = defineProps({ country: Object, channels: Array, filters: Object, seo: Object });
 const query = ref(props.filters.q || '');
 const ownership = ref(props.filters.ownership || '');
 const filter = () => router.get(`/${props.country.slug}`, { q: query.value || undefined, ownership: ownership.value || undefined }, { preserveState: true, replace: true });
 </script>
 
 <template>
-  <Head :title="country.meta_title || `Telegram channels in ${country.name}`"><meta v-if="country.meta_description" name="description" :content="country.meta_description" /></Head>
+  <Head :title="country.meta_title || `Telegram channels in ${country.name}`"><meta v-if="country.meta_description" name="description" :content="country.meta_description" /><link rel="canonical" :href="seo.canonical_url" /><meta name="robots" :content="seo.robots" /></Head>
   <main class="min-h-screen bg-stone-950 text-stone-100"><div class="mx-auto max-w-6xl px-5 py-12">
     <nav class="text-sm text-stone-400"><Link href="/" class="hover:text-amber-300">Directory</Link><span class="mx-2">/</span>{{ country.name }}</nav>
     <h1 class="mt-5 text-4xl font-bold">Telegram channels in {{ country.name }}</h1>

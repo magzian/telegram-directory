@@ -10,10 +10,12 @@ use App\Http\Controllers\ChannelJoinController;
 use App\Http\Controllers\ChannelReportController;
 use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [DirectoryController::class, 'home'])->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/channel/{channel:slug}', [DirectoryController::class, 'channel'])->name('channels.show');
 Route::get('/channel/{channel:slug}/join', ChannelJoinController::class)->middleware('throttle:60,1')->name('channels.join');
 Route::post('/channel/{channel:slug}/reports', [ChannelReportController::class, 'store'])->middleware('throttle:10,1')->name('channels.reports.store');

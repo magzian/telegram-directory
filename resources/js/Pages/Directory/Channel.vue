@@ -1,12 +1,12 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
-const props = defineProps({ channel: Object });
+const props = defineProps({ channel: Object, seo: Object });
 const report = useForm({ reason_category: 'broken_link', details: '' });
 const submitReport = () => report.post(`/channel/${props.channel.slug}/reports`, { preserveScroll: true, onSuccess: () => report.reset('details') });
 </script>
 
 <template>
-  <Head :title="channel.title" />
+  <Head :title="channel.title"><link rel="canonical" :href="seo.canonical_url" /><meta name="robots" :content="seo.robots" /></Head>
   <main class="min-h-screen bg-stone-950 text-stone-100"><article class="mx-auto max-w-3xl px-5 py-12">
     <Link :href="`/${channel.country.slug}`" class="text-sm text-amber-300 hover:text-amber-200">← {{ channel.country.name }}</Link>
     <p class="mt-8 text-xs font-semibold uppercase tracking-wider text-amber-400">{{ channel.owner_type === 'exotic' ? 'Official Exotic channel' : 'Approved partner listing' }}</p>

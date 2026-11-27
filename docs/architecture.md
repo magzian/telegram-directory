@@ -45,3 +45,7 @@ Visitor → report form → moderation report → reviewer queue → resolution 
 ## Security and operations
 
 Admin access requires verified accounts, MFA and role checks before production. Store Telegram credentials outside the database in a secret manager. Webhooks must be idempotent; polling jobs need rate limiting and retry/backoff. Add backup restoration tests, dependency monitoring and audit logging before launch.
+
+## Public indexing
+
+`/sitemap.xml` contains the homepage, published active country pages and live channels belonging to those countries. Search and ownership filter combinations retain the country page as their canonical URL and return `noindex,follow`, preventing filter combinations from becoming crawl traps.

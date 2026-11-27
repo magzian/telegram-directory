@@ -15,6 +15,7 @@ class DirectoryController extends Controller
         return Inertia::render('Directory/Home', [
             'countries' => Country::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
             'featuredChannels' => $this->channels(Channel::query()->live()->where('is_featured', true)->orderBy('feature_order')),
+            'seo' => ['canonical_url' => route('home'), 'robots' => 'index,follow'],
         ]);
     }
 
@@ -33,6 +34,7 @@ class DirectoryController extends Controller
             'country' => [...$country->only(['name', 'slug', 'default_locale']), 'intro' => $content?->intro, 'meta_title' => $content?->meta_title, 'meta_description' => $content?->meta_description],
             'channels' => $this->channels($channels),
             'filters' => $request->only(['q', 'ownership']),
+            'seo' => ['canonical_url' => route('countries.show', $country), 'robots' => $request->hasAny(['q', 'ownership']) ? 'noindex,follow' : 'index,follow'],
         ]);
     }
 
@@ -41,7 +43,10 @@ class DirectoryController extends Controller
         abort_unless($channel->status === 'live', 404);
         $channel->load(['country:id,name,slug', 'category:id,name,slug', 'links']);
 
-        return Inertia::render('Directory/Channel', ['channel' => $this->channelPayload($channel)]);
+        return Inertia::render('Directory/Channel', [
+            'channel' => $this->channelPayload($channel),
+            'seo' => ['canonical_url' => route('channels.show', $channel), 'robots' => 'index,follow'],
+        ]);
     }
 
     private function channels($query): array

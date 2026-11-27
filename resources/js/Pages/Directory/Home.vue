@@ -1,11 +1,11 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import ChannelCard from '../../Components/Directory/ChannelCard.vue';
-defineProps({ countries: Array, featuredChannels: Array });
+defineProps({ countries: Array, featuredChannels: Array, seo: Object });
 </script>
 
 <template>
-  <Head title="Discover Telegram channels" />
+  <Head title="Discover Telegram channels"><link rel="canonical" :href="seo.canonical_url" /><meta name="robots" :content="seo.robots" /></Head>
   <main class="min-h-screen bg-stone-950 text-stone-100">
     <section class="mx-auto max-w-6xl px-5 py-16 sm:py-24">
       <p class="text-sm font-semibold uppercase tracking-[0.25em] text-amber-400">Exotic Telegram Directory</p>

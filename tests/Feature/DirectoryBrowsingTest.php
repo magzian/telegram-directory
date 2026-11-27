@@ -23,3 +23,28 @@ test('join redirect records a click without claiming a confirmed join', function
 
     $this->assertDatabaseHas('click_event_aggregates', ['channel_id' => $this->channel->id, 'event_type' => 'channel_join_click', 'count' => 1]);
 });
+
+test('the sitemap contains only published country and live channel pages', function () {
+    $hiddenCountry = Country::create(['name' => 'Kenya', 'iso_code' => 'KE', 'slug' => 'kenya', 'seo_state' => 'draft']);
+    $hiddenChannel = Channel::create(['title' => 'Hidden', 'slug' => 'hidden-channel', 'summary' => 'Not public.', 'country_id' => $hiddenCountry->id, 'status' => 'live']);
+    $draftChannel = Channel::create(['title' => 'Draft', 'slug' => 'draft-channel', 'summary' => 'Not public.', 'country_id' => $this->country->id, 'status' => 'draft']);
+
+    $response = $this->get(route('sitemap'));
+
+    $response->assertOk()->assertHeader('Content-Type', 'application/xml');
+    $response->assertSee(route('countries.show', $this->country), false)
+        ->assertSee(route('channels.show', $this->channel), false)
+        ->assertDontSee(route('countries.show', $hiddenCountry), false)
+        ->assertDontSee(route('channels.show', $hiddenChannel), false)
+        ->assertDontSee(route('channels.show', $draftChannel), false);
+});
+
+test('filtered country pages use a canonical base URL and are not indexable', function () {
+    $this->get('/nigeria?q=exotic')->assertInertia(fn (AssertableJson $page) => $page
+        ->component('Directory/Country')
+        ->where('seo.canonical_url', route('countries.show', $this->country))
+        ->where('seo.robots', 'noindex,follow'));
+
+    $this->get('/nigeria')->assertInertia(fn (AssertableJson $page) => $page
+        ->where('seo.robots', 'index,follow'));
+});
