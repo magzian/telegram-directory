@@ -129,4 +129,14 @@ After registering an account, an existing administrator can grant access to the 
 docker compose exec app php artisan directory:grant-role user@example.com socials
 ```
 
+## Pre-launch data check
+
+Run this after importing the reviewed register and resolving operations work:
+
+```bash
+docker compose exec app php artisan directory:launch-readiness
+```
+
+It fails when a published country lacks local copy, a live channel has no active primary link, partner listings await review, or moderation reports remain open. It does not replace compliance approval, accessibility QA, or a backup-restore test.
+
 Use `admin` only for technical administrators. Socials users can manage the channel register but should not receive broader infrastructure permissions.
