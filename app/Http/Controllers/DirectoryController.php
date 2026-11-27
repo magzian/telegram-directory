@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Channel;
 use App\Models\Country;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,18 +25,27 @@ class DirectoryController extends Controller
     {
         abort_unless($country->is_active && $country->seo_state === 'published', 404);
         $content = $country->contents()->where('locale', $country->default_locale)->where('review_state', 'published')->first();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'ownership' => ['nullable', Rule::in(['exotic', 'partner'])],
+            'category' => ['nullable', Rule::exists('categories', 'slug')],
+            'language' => ['nullable', 'string', 'max:10'],
+        ]);
 
         $channels = Channel::query()->live()->where('country_id', $country->id)
-            ->when($request->string('q')->toString(), fn ($query, $term) => $query->where(fn ($search) => $search->where('title', 'like', "%{$term}%")->orWhere('summary', 'like', "%{$term}%")))
-            ->when($request->string('ownership')->toString(), fn ($query, $ownership) => $query->where('owner_type', $ownership))
+            ->when($filters['q'] ?? null, fn ($query, $term) => $query->where(fn ($search) => $search->where('title', 'like', "%{$term}%")->orWhere('summary', 'like', "%{$term}%")))
+            ->when($filters['ownership'] ?? null, fn ($query, $ownership) => $query->where('owner_type', $ownership))
+            ->when($filters['category'] ?? null, fn ($query, $category) => $query->whereHas('category', fn ($categories) => $categories->where('slug', $category)))
+            ->when($filters['language'] ?? null, fn ($query, $language) => $query->where('locale', $language))
             ->orderByRaw("case when owner_type = 'exotic' then 0 else 1 end")
             ->orderByDesc('is_featured')->orderBy('feature_order');
 
         return Inertia::render('Directory/Country', [
             'country' => [...$country->only(['name', 'slug', 'default_locale']), 'intro' => $content?->intro, 'meta_title' => $content?->meta_title, 'meta_description' => $content?->meta_description],
             'channels' => $this->channels($channels),
-            'filters' => $request->only(['q', 'ownership']),
-            'seo' => ['canonical_url' => route('countries.show', $country), 'robots' => $request->hasAny(['q', 'ownership']) ? 'noindex,follow' : 'index,follow'],
+            'filters' => $filters,
+            'filterOptions' => $this->filterOptions($country),
+            'seo' => ['canonical_url' => route('countries.show', $country), 'robots' => $request->hasAny(['q', 'ownership', 'category', 'language']) ? 'noindex,follow' : 'index,follow'],
         ]);
     }
 
@@ -53,6 +64,16 @@ class DirectoryController extends Controller
     {
         return $query->with(['country:id,name,slug', 'category:id,name'])->with('links:id,channel_id,url,is_primary,is_active,verified_at')
             ->get()->map(fn (Channel $channel) => $this->channelPayload($channel))->all();
+    }
+
+    private function filterOptions(Country $country): array
+    {
+        $liveChannels = fn ($query) => $query->live()->where('country_id', $country->id);
+
+        return [
+            'categories' => Category::query()->where('is_active', true)->whereHas('channels', $liveChannels)->orderBy('name')->get(['name', 'slug']),
+            'languages' => Channel::query()->live()->where('country_id', $country->id)->whereNotNull('locale')->distinct()->orderBy('locale')->pluck('locale')->values(),
+        ];
     }
 
     private function channelPayload(Channel $channel): array

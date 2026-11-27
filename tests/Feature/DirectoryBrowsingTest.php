@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Channel;
 use App\Models\ChannelLink;
 use App\Models\Country;
@@ -55,4 +56,20 @@ test('filtered country pages use a canonical base URL and are not indexable', fu
 
     $this->get('/nigeria')->assertInertia(fn (AssertableJson $page) => $page
         ->where('seo.robots', 'index,follow'));
+});
+
+test('country pages filter live listings by category and language', function () {
+    $community = Category::create(['name' => 'Community', 'slug' => 'community']);
+    $business = Category::create(['name' => 'Business', 'slug' => 'business']);
+    $this->channel->update(['category_id' => $community->id, 'locale' => 'en']);
+    $swahiliChannel = Channel::create(['title' => 'Exotic Swahili', 'slug' => 'exotic-swahili', 'summary' => 'Verified community.', 'country_id' => $this->country->id, 'category_id' => $business->id, 'locale' => 'sw', 'status' => 'live']);
+
+    $this->get('/nigeria?category=business&language=sw')->assertInertia(fn (AssertableJson $page) => $page
+        ->has('channels', 1)
+        ->where('channels.0.slug', $swahiliChannel->slug)
+        ->where('filters.category', 'business')
+        ->where('filters.language', 'sw')
+        ->has('filterOptions.categories', 2)
+        ->has('filterOptions.languages', 2)
+        ->where('seo.robots', 'noindex,follow'));
 });

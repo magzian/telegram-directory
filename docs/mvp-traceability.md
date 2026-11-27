@@ -2,7 +2,7 @@
 
 | Requirement area | Foundation delivered | Next implementation increment |
 | --- | --- | --- |
-| PUB-01 to PUB-06 | Responsive home, country route, public labels, search/filter shell, canonical URLs and filter `noindex` | Category/language/active filters and sort options |
+| PUB-01 to PUB-06 | Responsive home, country route, public labels, search plus ownership/category/language filters, canonical URLs and filter `noindex` | Optional sort options |
 | LOC-01 to LOC-06 | Country/category administration, editable country content and country-page metadata | Country feature-order administration |
 | CH-01 to CH-06 | Stable IDs, Telegram metadata, status, safe tracked join route, reports and link-health view | Link verifier and visible freshness details |
 | TG-01 to TG-10 | Snapshot and link schema | Credential registry, Bot API jobs, queue monitoring |
