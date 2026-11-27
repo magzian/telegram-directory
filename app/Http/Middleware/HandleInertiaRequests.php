@@ -37,6 +37,9 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
             ],
+            'directory' => [
+                'adultAcknowledged' => fn () => $request->cookie('directory_adult_acknowledged') === '1',
+            ],
         ];
     }
 }

@@ -1,6 +1,8 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
+import AgeNotice from '../../Components/Directory/AgeNotice.vue';
 import ChannelCard from '../../Components/Directory/ChannelCard.vue';
+import DirectoryFooter from '../../Components/Directory/DirectoryFooter.vue';
 defineProps({ countries: Array, featuredChannels: Array, seo: Object });
 </script>
 
@@ -21,6 +23,6 @@ defineProps({ countries: Array, featuredChannels: Array, seo: Object });
         <p v-if="!featuredChannels.length" class="mt-5 text-stone-400">Verified channel listings will appear here once Socials publishes the register.</p>
       </div>
     </section>
-  </main>
+  </main><DirectoryFooter /><AgeNotice />
 </template>
 

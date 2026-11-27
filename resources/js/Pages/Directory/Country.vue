@@ -1,7 +1,9 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import AgeNotice from '../../Components/Directory/AgeNotice.vue';
 import ChannelCard from '../../Components/Directory/ChannelCard.vue';
+import DirectoryFooter from '../../Components/Directory/DirectoryFooter.vue';
 const props = defineProps({ country: Object, channels: Array, filters: Object, seo: Object });
 const query = ref(props.filters.q || '');
 const ownership = ref(props.filters.ownership || '');
@@ -17,5 +19,5 @@ const filter = () => router.get(`/${props.country.slug}`, { q: query.value || un
     <form class="mt-8 grid gap-3 sm:grid-cols-[1fr_auto_auto]" @submit.prevent="filter"><label class="sr-only" for="search">Search channels</label><input id="search" v-model="query" class="rounded-lg border-stone-700 bg-stone-900 text-stone-100" placeholder="Search channel name or topic" /><select v-model="ownership" class="rounded-lg border-stone-700 bg-stone-900 text-stone-100"><option value="">All listings</option><option value="exotic">Official Exotic</option><option value="partner">Approved partners</option></select><button class="rounded-lg bg-amber-400 px-5 py-2 font-semibold text-stone-950">Search</button></form>
     <section class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3"><ChannelCard v-for="channel in channels" :key="channel.id" :channel="channel" /></section>
     <p v-if="!channels.length" class="mt-10 rounded-xl border border-stone-700 p-6 text-stone-300">No live listings match these filters. We do not publish empty categories as search pages.</p>
-  </div></main>
+  </div></main><DirectoryFooter /><AgeNotice />
 </template>

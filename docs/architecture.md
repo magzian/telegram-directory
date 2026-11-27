@@ -49,3 +49,7 @@ Admin access requires verified accounts, MFA and role checks before production. 
 ## Public indexing
 
 `/sitemap.xml` contains the homepage, published active country pages and live channels belonging to those countries. Search and ownership filter combinations retain the country page as their canonical URL and return `noindex,follow`, preventing filter combinations from becoming crawl traps.
+
+## Legal trust controls
+
+Public directory pages present an adult-only notice until the visitor records an acknowledgement in an HTTP-only cookie. Privacy, terms and reporting-policy pages are intentionally marked as draft copy: compliance must approve their wording and the country-specific access approach before launch.

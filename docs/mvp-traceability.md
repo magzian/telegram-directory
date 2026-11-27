@@ -8,7 +8,7 @@
 | TG-01 to TG-10 | Snapshot and link schema | Credential registry, Bot API jobs, queue monitoring |
 | AN-01 to AN-20 | Daily `channel_join_click` aggregation and seven-day channel/country operations view | Consent-aware GA4 and broader KPI rollups |
 | ADM-01 to ADM-10 | Breeze auth, role checks, channel register, reviewed CSV importer, country/category administration and audit trail | MFA and policies |
-| SAFE-01 to SAFE-10 | Live-only exposure, rate limits, report intake, resolution, suspension, change auditing and partner approval | Age gate, legal policy pages and monitoring |
+| SAFE-01 to SAFE-10 | Live-only exposure, rate limits, report intake, resolution, suspension, change auditing, partner approval, adult notice and draft policy pages | Compliance approval of the adult-access and legal-policy wording, plus monitoring |
 | SEO-01 to SEO-05 | Canonical public URLs, filtered-page `noindex` strategy and XML sitemap for published country/live channel pages | Production metadata review and Search Console submission |
 
 ## Decisions still required before production

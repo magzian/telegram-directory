@@ -1,5 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import AgeNotice from '../../Components/Directory/AgeNotice.vue';
+import DirectoryFooter from '../../Components/Directory/DirectoryFooter.vue';
 const props = defineProps({ channel: Object, seo: Object });
 const report = useForm({ reason_category: 'broken_link', details: '' });
 const submitReport = () => report.post(`/channel/${props.channel.slug}/reports`, { preserveScroll: true, onSuccess: () => report.reset('details') });
@@ -14,5 +16,5 @@ const submitReport = () => report.post(`/channel/${props.channel.slug}/reports`,
     <p class="mt-5 text-sm text-stone-400">Last verified: {{ channel.last_verified_at ? new Date(channel.last_verified_at).toLocaleDateString() : 'Pending verification' }}. Subscriber data is shown only when the authorized source is available.</p>
     <a v-if="channel.join_url" :href="channel.join_url" class="mt-8 inline-flex rounded-lg bg-amber-400 px-5 py-3 font-semibold text-stone-950">Join on Telegram <span class="ml-2" aria-hidden="true">↗</span></a><p v-else class="mt-8 rounded-lg border border-amber-400/40 p-4 text-amber-200">This channel’s join link is unavailable. Please check back after it has been verified.</p>
     <form class="mt-14 border-t border-stone-800 pt-8" @submit.prevent="submitReport"><h2 class="text-xl font-semibold">Report a channel issue</h2><select v-model="report.reason_category" class="mt-4 rounded-lg border-stone-700 bg-stone-900 text-stone-100"><option value="broken_link">Broken link</option><option value="illegal_content">Illegal content</option><option value="scam">Scam</option><option value="other">Other</option></select><textarea v-model="report.details" class="mt-3 block w-full rounded-lg border-stone-700 bg-stone-900 text-stone-100" placeholder="Optional details" /><button class="mt-3 rounded-lg border border-stone-600 px-4 py-2">Send report</button></form>
-  </article></main>
+  </article></main><DirectoryFooter /><AgeNotice />
 </template>
