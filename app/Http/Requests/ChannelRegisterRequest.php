@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ChannelRegisterRequest extends FormRequest
 {
@@ -34,5 +35,17 @@ class ChannelRegisterRequest extends FormRequest
             'primary_url' => ['nullable', 'url:http,https', 'max:2048'],
             'link_is_active' => ['boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $channel = $this->route('channel');
+            $alreadyApprovedPartner = $channel?->owner_type === 'partner' && $channel->status === 'live';
+
+            if ($this->input('owner_type') === 'partner' && $this->input('status') === 'live' && ! $alreadyApprovedPartner) {
+                $validator->errors()->add('status', 'Partner listings must be approved from the partner review queue before publishing.');
+            }
+        });
     }
 }

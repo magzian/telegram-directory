@@ -31,7 +31,7 @@ class ChannelCsvImporter
 
         foreach ($rows as $rowNumber => $row) {
             try {
-                $validatedRows[] = $this->validatedAttributes($row);
+                $validatedRows[] = $this->validatedAttributes($row, $actor);
             } catch (ValidationException $exception) {
                 foreach ($exception->errors() as $messages) {
                     $errors[] = "Row {$rowNumber}: ".implode(' ', $messages);
@@ -87,7 +87,7 @@ class ChannelCsvImporter
         return $rows;
     }
 
-    private function validatedAttributes(array $row): array
+    private function validatedAttributes(array $row, ?User $actor): array
     {
         $row = array_map(fn ($value) => is_string($value) ? trim($value) : $value, $row);
         $country = Country::query()->where('iso_code', strtoupper((string) $row['country_iso_code']))->first();
@@ -126,6 +126,11 @@ class ChannelCsvImporter
 
         if (filled($row['category_slug']) && ! $category) {
             $validator->errors()->add('category_slug', 'Use an existing active category slug.');
+        }
+
+        $alreadyApprovedPartner = $existing?->owner_type === 'partner' && $existing->status === 'live';
+        if ($attributes['owner_type'] === 'partner' && $attributes['status'] === 'live' && ! $alreadyApprovedPartner) {
+            $validator->errors()->add('status', 'Partner listings must be imported as pending_verification before moderation.');
         }
 
         return $validator->validate();

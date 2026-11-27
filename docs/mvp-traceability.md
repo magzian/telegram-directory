@@ -8,7 +8,7 @@
 | TG-01 to TG-10 | Snapshot and link schema | Credential registry, Bot API jobs, queue monitoring |
 | AN-01 to AN-20 | Daily `channel_join_click` aggregation | Consent-aware GA4, outbound events, KPI rollups |
 | ADM-01 to ADM-10 | Breeze auth, role checks, channel register, reviewed CSV importer, country/category administration and audit trail | MFA and policies |
-| SAFE-01 to SAFE-10 | Live-only exposure, rate limits, report intake, resolution, suspension and channel-change auditing | Age gate, legal policy pages, partner approval and monitoring |
+| SAFE-01 to SAFE-10 | Live-only exposure, rate limits, report intake, resolution, suspension, change auditing and partner approval | Age gate, legal policy pages and monitoring |
 
 ## Decisions still required before production
 

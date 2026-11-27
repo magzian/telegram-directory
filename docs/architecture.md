@@ -15,7 +15,7 @@ Laravel 13 provides the server-rendered application boundary, jobs, security con
 | Directory | Countries, categories, public channel profiles, discovery | Implemented foundation |
 | Channel operations | Telegram identifiers, primary links, verification, snapshots | Channel register, reviewed CSV importer and change audit records implemented; link-health operations next |
 | Measurement | Click rollups, future confirmed-join aggregates, KPI definitions | Join-click rollup implemented |
-| Trust | Listing status, reports, review/audit records | Report intake, moderator queue, suspension and channel-change auditing implemented; partner approval next |
+| Trust | Listing status, reports, review/audit records | Report intake, moderator queue, suspension, change auditing and partner approval implemented; legal access controls next |
 | Editorial | Country content, metadata, review/publish lifecycle | Country/category administration and public metadata implemented; audit records next |
 
 ## Key data rules

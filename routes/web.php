@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ChannelImportController;
 use App\Http\Controllers\Admin\ChannelRegisterController;
 use App\Http\Controllers\Admin\CountryPageController;
 use App\Http\Controllers\Admin\ModerationQueueController;
+use App\Http\Controllers\Admin\PartnerListingReviewController;
 use App\Http\Controllers\ChannelJoinController;
 use App\Http\Controllers\ChannelReportController;
 use App\Http\Controllers\DirectoryController;
@@ -41,6 +42,8 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
 Route::middleware(['auth', 'directory-role:moderator,admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('moderation', [ModerationQueueController::class, 'index'])->name('moderation.index');
     Route::patch('moderation/{report}', [ModerationQueueController::class, 'resolve'])->name('moderation.resolve');
+    Route::get('partner-reviews', [PartnerListingReviewController::class, 'index'])->name('partner-reviews.index');
+    Route::patch('partner-reviews/{channel}', [PartnerListingReviewController::class, 'review'])->name('partner-reviews.review');
 });
 
 require __DIR__.'/auth.php';
