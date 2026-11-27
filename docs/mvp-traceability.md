@@ -3,12 +3,12 @@
 | Requirement area | Foundation delivered | Next implementation increment |
 | --- | --- | --- |
 | PUB-01 to PUB-06 | Responsive home, country route, public labels, search/filter shell | Category/language/active filters and sort options |
-| LOC-01 to LOC-06 | Country, category and channel schema; country public pages | Editorial country content and featured order admin |
+| LOC-01 to LOC-06 | Country/category administration, editable country content and country-page metadata | Country feature-order administration |
 | CH-01 to CH-06 | Stable IDs, Telegram metadata, status, links, tracked join route, reports | Link verifier and visible freshness details |
 | TG-01 to TG-10 | Snapshot and link schema | Credential registry, Bot API jobs, queue monitoring |
 | AN-01 to AN-20 | Daily `channel_join_click` aggregation | Consent-aware GA4, outbound events, KPI rollups |
-| ADM-01 to ADM-10 | Breeze auth, role checks, channel register, reviewed CSV importer and moderator queue | MFA, policies, audit trail and country/category administration |
-| SAFE-01 to SAFE-10 | Live-only exposure, rate limits, report intake, resolution and suspension | Age gate, legal policy pages, partner approval and monitoring |
+| ADM-01 to ADM-10 | Breeze auth, role checks, channel register, reviewed CSV importer, country/category administration and audit trail | MFA and policies |
+| SAFE-01 to SAFE-10 | Live-only exposure, rate limits, report intake, resolution, suspension and channel-change auditing | Age gate, legal policy pages, partner approval and monitoring |
 
 ## Decisions still required before production
 

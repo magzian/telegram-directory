@@ -29,7 +29,7 @@ class ChannelRegisterController extends Controller
 
     public function store(ChannelRegisterRequest $request, ChannelRegisterWriter $writer): RedirectResponse
     {
-        $writer->save($request->validated());
+        $writer->save($request->validated(), actor: $request->user());
 
         return to_route('admin.channels.index')->with('success', 'Channel created.');
     }
@@ -43,7 +43,7 @@ class ChannelRegisterController extends Controller
 
     public function update(ChannelRegisterRequest $request, Channel $channel, ChannelRegisterWriter $writer): RedirectResponse
     {
-        $writer->save($request->validated(), $channel);
+        $writer->save($request->validated(), $channel, $request->user());
 
         return to_route('admin.channels.index')->with('success', 'Channel updated.');
     }

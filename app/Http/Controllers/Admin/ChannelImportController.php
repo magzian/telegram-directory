@@ -23,7 +23,7 @@ class ChannelImportController extends Controller
             'csv' => ['required', 'file', 'extensions:csv', 'max:2048'],
             'dry_run' => ['nullable', 'boolean'],
         ]);
-        $result = $importer->import($validated['csv'], $request->boolean('dry_run'));
+        $result = $importer->import($validated['csv'], $request->boolean('dry_run'), $request->user());
         $action = $result['dry_run'] ? 'validated' : 'imported';
 
         return to_route('admin.channels.import.create')->with('success', "{$result['rows']} channel rows {$action} successfully.");

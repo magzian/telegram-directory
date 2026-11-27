@@ -18,4 +18,9 @@ class Country extends Model
     {
         return $this->hasMany(Channel::class);
     }
+
+    public function contents(): HasMany
+    {
+        return $this->hasMany(CountryContent::class);
+    }
 }

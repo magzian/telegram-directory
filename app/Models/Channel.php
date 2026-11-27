@@ -36,6 +36,11 @@ class Channel extends Model
         return $this->hasMany(ChannelMetricSnapshot::class);
     }
 
+    public function changeRecords(): HasMany
+    {
+        return $this->hasMany(ChannelChangeRecord::class);
+    }
+
     public function scopeLive(Builder $query): void
     {
         $query->where('status', 'live');

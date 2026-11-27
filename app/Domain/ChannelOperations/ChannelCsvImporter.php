@@ -5,6 +5,7 @@ namespace App\Domain\ChannelOperations;
 use App\Models\Category;
 use App\Models\Channel;
 use App\Models\Country;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -22,7 +23,7 @@ class ChannelCsvImporter
 
     public function __construct(private ChannelRegisterWriter $writer) {}
 
-    public function import(UploadedFile $file, bool $dryRun = false): array
+    public function import(UploadedFile $file, bool $dryRun = false, ?User $actor = null): array
     {
         $rows = $this->readRows($file->getRealPath());
         $validatedRows = [];
@@ -43,9 +44,9 @@ class ChannelCsvImporter
         }
 
         if (! $dryRun) {
-            DB::transaction(function () use ($validatedRows): void {
+            DB::transaction(function () use ($validatedRows, $actor): void {
                 foreach ($validatedRows as $attributes) {
-                    $this->writer->save($attributes, Channel::query()->where('slug', $attributes['slug'])->first());
+                    $this->writer->save($attributes, Channel::query()->where('slug', $attributes['slug'])->first(), $actor);
                 }
             });
         }

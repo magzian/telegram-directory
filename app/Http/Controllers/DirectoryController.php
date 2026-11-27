@@ -21,6 +21,7 @@ class DirectoryController extends Controller
     public function country(Request $request, Country $country): Response
     {
         abort_unless($country->is_active && $country->seo_state === 'published', 404);
+        $content = $country->contents()->where('locale', $country->default_locale)->where('review_state', 'published')->first();
 
         $channels = Channel::query()->live()->where('country_id', $country->id)
             ->when($request->string('q')->toString(), fn ($query, $term) => $query->where(fn ($search) => $search->where('title', 'like', "%{$term}%")->orWhere('summary', 'like', "%{$term}%")))
@@ -29,7 +30,7 @@ class DirectoryController extends Controller
             ->orderByDesc('is_featured')->orderBy('feature_order');
 
         return Inertia::render('Directory/Country', [
-            'country' => $country->only(['name', 'slug', 'default_locale']),
+            'country' => [...$country->only(['name', 'slug', 'default_locale']), 'intro' => $content?->intro, 'meta_title' => $content?->meta_title, 'meta_description' => $content?->meta_description],
             'channels' => $this->channels($channels),
             'filters' => $request->only(['q', 'ownership']),
         ]);
