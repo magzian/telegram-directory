@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'directory' => [
                 'adultAcknowledged' => fn () => $request->cookie('directory_adult_acknowledged') === '1',
+                'analyticsConsent' => fn () => $request->cookie('directory_analytics_consent'),
             ],
         ];
     }

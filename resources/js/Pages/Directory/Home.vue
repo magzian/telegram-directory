@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import AgeNotice from '../../Components/Directory/AgeNotice.vue';
+import AnalyticsConsent from '../../Components/Directory/AnalyticsConsent.vue';
 import ChannelCard from '../../Components/Directory/ChannelCard.vue';
 import DirectoryFooter from '../../Components/Directory/DirectoryFooter.vue';
 defineProps({ countries: Array, featuredChannels: Array, seo: Object });
@@ -19,10 +20,10 @@ defineProps({ countries: Array, featuredChannels: Array, seo: Object });
     </section>
     <section class="bg-stone-900 py-14">
       <div class="mx-auto max-w-6xl px-5"><h2 class="text-2xl font-bold">Official featured channels</h2>
-        <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3"><ChannelCard v-for="channel in featuredChannels" :key="channel.id" :channel="channel" /></div>
+        <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3"><ChannelCard v-for="channel in featuredChannels" :key="channel.id" :channel="channel" placement="featured" /></div>
         <p v-if="!featuredChannels.length" class="mt-5 text-stone-400">Verified channel listings will appear here once Socials publishes the register.</p>
       </div>
     </section>
-  </main><DirectoryFooter /><AgeNotice />
+  </main><DirectoryFooter /><AgeNotice /><AnalyticsConsent />
 </template>
 
