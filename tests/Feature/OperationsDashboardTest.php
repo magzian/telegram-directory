@@ -1,0 +1,33 @@
+<?php
+
+use App\Models\Channel;
+use App\Models\ClickEventAggregate;
+use App\Models\Country;
+use App\Models\ModerationReport;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('directory operators can see link issues and recent join click totals', function () {
+    $socials = User::factory()->create(['role' => 'socials']);
+    $country = Country::create(['name' => 'Nigeria', 'iso_code' => 'NG', 'slug' => 'nigeria']);
+    $channel = Channel::create(['title' => 'Exotic Nigeria', 'slug' => 'exotic-nigeria', 'summary' => 'Official community.', 'country_id' => $country->id, 'status' => 'live']);
+    $channel->links()->create(['url' => 'https://t.me/exoticnigeria', 'is_primary' => true, 'is_active' => true, 'expires_at' => now()->subMinute()]);
+    ModerationReport::create(['channel_id' => $channel->id, 'reason_category' => 'broken_link']);
+    ClickEventAggregate::create(['event_date' => today(), 'channel_id' => $channel->id, 'country_id' => $country->id, 'event_type' => 'channel_join_click', 'placement' => 'directory', 'campaign' => '', 'count' => 9]);
+
+    $response = $this->actingAs($socials)->get(route('admin.operations.index'));
+
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Admin/Operations/Index')
+        ->where('summary.open_reports', 1)
+        ->where('summary.link_issues', 1)
+        ->where('linkIssues.0.state', 'expired')
+        ->where('recentClicks.0.clicks', 9)
+        ->where('recentClicks.0.channel.slug', 'exotic-nigeria'));
+});
+
+test('viewers cannot access directory operations', function () {
+    $this->actingAs(User::factory()->create(['role' => 'viewer']))
+        ->get(route('admin.operations.index'))
+        ->assertForbidden();
+});

@@ -63,7 +63,7 @@ class DirectoryController extends Controller
             'id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'summary' => $channel->summary,
             'description' => $channel->description, 'owner_type' => $channel->owner_type, 'is_featured' => $channel->is_featured,
             'last_verified_at' => $channel->last_verified_at?->toIso8601String(), 'country' => $channel->country?->only(['name', 'slug']),
-            'category' => $channel->category?->only(['name', 'slug']), 'join_url' => $link?->is_active ? route('channels.join', $channel) : null,
+            'category' => $channel->category?->only(['name', 'slug']), 'join_url' => $link?->availabilityStatus() === 'active' ? route('channels.join', $channel) : null,
         ];
     }
 }

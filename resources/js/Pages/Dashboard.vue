@@ -27,6 +27,7 @@ const canModerate = ['moderator', 'admin'].includes(page.props.auth.user.role);
                         <p>Use the directory tools available to your role.</p>
                         <Link v-if="canManageChannels" :href="route('admin.channels.index')" class="mt-4 inline-block font-semibold text-indigo-600">Open channel register →</Link>
                         <Link v-if="canManageChannels" :href="route('admin.countries.index')" class="mt-4 ml-4 inline-block font-semibold text-indigo-600">Manage countries and categories →</Link>
+                        <Link v-if="canManageChannels || canModerate" :href="route('admin.operations.index')" class="mt-4 ml-4 inline-block font-semibold text-indigo-600">View directory operations →</Link>
                         <Link v-if="canModerate" :href="route('admin.moderation.index')" class="mt-4 ml-4 inline-block font-semibold text-indigo-600">Open moderation queue →</Link>
                         <Link v-if="canModerate" :href="route('admin.partner-reviews.index')" class="mt-4 ml-4 inline-block font-semibold text-indigo-600">Review partner listings →</Link>
                     </div>

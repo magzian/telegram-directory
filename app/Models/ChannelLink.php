@@ -18,4 +18,13 @@ class ChannelLink extends Model
     {
         return $this->belongsTo(Channel::class);
     }
+
+    public function availabilityStatus(): string
+    {
+        if (! $this->is_active) {
+            return 'inactive';
+        }
+
+        return $this->expires_at?->isPast() ? 'expired' : 'active';
+    }
 }

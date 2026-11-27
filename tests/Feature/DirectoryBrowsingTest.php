@@ -24,6 +24,14 @@ test('join redirect records a click without claiming a confirmed join', function
     $this->assertDatabaseHas('click_event_aggregates', ['channel_id' => $this->channel->id, 'event_type' => 'channel_join_click', 'count' => 1]);
 });
 
+test('expired primary links cannot be joined or counted as clicks', function () {
+    $this->channel->links()->where('is_primary', true)->update(['expires_at' => now()->subMinute()]);
+
+    $this->get("/channel/{$this->channel->slug}/join")->assertNotFound();
+
+    $this->assertDatabaseMissing('click_event_aggregates', ['channel_id' => $this->channel->id, 'event_type' => 'channel_join_click']);
+});
+
 test('the sitemap contains only published country and live channel pages', function () {
     $hiddenCountry = Country::create(['name' => 'Kenya', 'iso_code' => 'KE', 'slug' => 'kenya', 'seo_state' => 'draft']);
     $hiddenChannel = Channel::create(['title' => 'Hidden', 'slug' => 'hidden-channel', 'summary' => 'Not public.', 'country_id' => $hiddenCountry->id, 'status' => 'live']);
