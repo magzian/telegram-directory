@@ -11,6 +11,9 @@ defineProps({
     canResetPassword: {
         type: Boolean,
     },
+    googleAuthenticationEnabled: {
+        type: Boolean,
+    },
     status: {
         type: String,
     },
@@ -37,7 +40,9 @@ const submit = () => {
             {{ status }}
         </div>
 
-        <form @submit.prevent="submit">
+        <a v-if="googleAuthenticationEnabled" :href="route('google.redirect')" class="flex w-full items-center justify-center rounded-md bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800">Continue with Google</a>
+
+        <form v-else @submit.prevent="submit">
             <div>
                 <InputLabel for="email" value="Email" />
 

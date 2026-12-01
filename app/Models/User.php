@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'google_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,6 +32,17 @@ class User extends Authenticatable
 
     public function hasRole(string ...$roles): bool
     {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
         return in_array($this->role, $roles, true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        $superAdminEmail = config('services.directory.super_admin_email');
+
+        return app()->isProduction() && is_string($superAdminEmail) && strcasecmp($this->email, $superAdminEmail) === 0;
     }
 }

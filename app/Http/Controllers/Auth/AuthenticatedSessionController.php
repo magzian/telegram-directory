@@ -20,6 +20,7 @@ class AuthenticatedSessionController extends Controller
     {
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
+            'googleAuthenticationEnabled' => app()->isProduction() && config('services.google.enabled'),
             'status' => session('status'),
         ]);
     }

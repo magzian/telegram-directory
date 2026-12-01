@@ -8,8 +8,10 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ModerationQueueController;
 use App\Http\Controllers\Admin\OperationsDashboardController;
 use App\Http\Controllers\Admin\PartnerListingReviewController;
+use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\AdultAcknowledgementController;
 use App\Http\Controllers\AnalyticsConsentController;
+use App\Http\Controllers\Auth\GoogleAuthenticatedSessionController;
 use App\Http\Controllers\ChannelJoinController;
 use App\Http\Controllers\ChannelReportController;
 use App\Http\Controllers\DirectoryAnalyticsController;
@@ -33,6 +35,11 @@ Route::post('/channel/{channel:slug}/reports', [ChannelReportController::class, 
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google', [GoogleAuthenticatedSessionController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthenticatedSessionController::class, 'callback'])->name('google.callback');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -48,6 +55,18 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::patch('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+});
+
+Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('users', [UserAccessController::class, 'index'])->name('users.index');
+    Route::post('users', [UserAccessController::class, 'store'])->name('users.store');
+    Route::patch('users/{user}', [UserAccessController::class, 'update'])->name('users.update');
+});
+
+Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('users', [UserAccessController::class, 'index'])->name('users.index');
+    Route::post('users', [UserAccessController::class, 'store'])->name('users.store');
+    Route::patch('users/{user}', [UserAccessController::class, 'update'])->name('users.update');
 });
 
 Route::middleware(['auth', 'directory-role:moderator,admin'])->prefix('admin')->name('admin.')->group(function () {

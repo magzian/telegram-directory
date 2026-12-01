@@ -7,6 +7,7 @@ const menuOpen = ref(false);
 const role = computed(() => page.props.auth.user.role);
 const canManage = computed(() => ['socials', 'admin'].includes(role.value));
 const canModerate = computed(() => ['moderator', 'admin'].includes(role.value));
+const canAdminister = computed(() => role.value === 'admin' || page.props.auth.user.is_super_admin);
 const items = computed(() => [
     { label: 'Overview', icon: '◫', href: route('dashboard'), active: 'dashboard', show: true },
     { label: 'Channel register', icon: '◈', href: route('admin.channels.index'), active: 'admin.channels.*', show: canManage.value },
@@ -14,6 +15,7 @@ const items = computed(() => [
     { label: 'Operations', icon: '◌', href: route('admin.operations.index'), active: 'admin.operations.*', show: canManage.value || canModerate.value },
     { label: 'Moderation', icon: '△', href: route('admin.moderation.index'), active: 'admin.moderation.*', show: canModerate.value },
     { label: 'Partner reviews', icon: '◇', href: route('admin.partner-reviews.index'), active: 'admin.partner-reviews.*', show: canModerate.value },
+    { label: 'User access', icon: '◉', href: route('admin.users.index'), active: 'admin.users.*', show: canAdminister.value },
 ]);
 const active = (item) => item.active.split('|').some((name) => route().current(name));
 </script>
