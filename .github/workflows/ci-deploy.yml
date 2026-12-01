@@ -23,6 +23,8 @@ jobs:
       - run: composer audit --locked
       - run: vendor/bin/pint --test
       - run: php artisan test
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       - uses: actions/setup-node@v5
         with:
           node-version: 24
