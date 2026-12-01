@@ -51,7 +51,6 @@ jobs:
             cd /srv/exotic/stacks/tg-directory
             git fetch origin main
             git checkout --detach origin/main
-            docker compose pull
             docker compose up --build --detach --remove-orphans
             docker compose exec -T app php artisan migrate --force
             docker compose exec -T app php artisan optimize
