@@ -52,7 +52,7 @@ class DirectoryController extends Controller
     public function channel(Channel $channel): Response
     {
         abort_unless($channel->status === 'live', 404);
-        $channel->load(['country:id,name,slug', 'category:id,name,slug', 'links']);
+        $channel->load(['country:id,name,slug', 'category:id,name,slug', 'links', 'latestMetricSnapshot']);
 
         return Inertia::render('Directory/Channel', [
             'channel' => $this->channelPayload($channel),
@@ -62,7 +62,7 @@ class DirectoryController extends Controller
 
     private function channels($query): array
     {
-        return $query->with(['country:id,name,slug', 'category:id,name'])->with('links:id,channel_id,url,is_primary,is_active,verified_at')
+        return $query->with(['country:id,name,slug', 'category:id,name', 'latestMetricSnapshot'])->with('links:id,channel_id,url,is_primary,is_active,verified_at')
             ->get()->map(fn (Channel $channel) => $this->channelPayload($channel))->all();
     }
 
@@ -79,12 +79,18 @@ class DirectoryController extends Controller
     private function channelPayload(Channel $channel): array
     {
         $link = $channel->primaryLink();
+        $snapshot = $channel->latestMetricSnapshot;
 
         return [
             'id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'summary' => $channel->summary,
             'description' => $channel->description, 'owner_type' => $channel->owner_type, 'is_featured' => $channel->is_featured,
             'last_verified_at' => $channel->last_verified_at?->toIso8601String(), 'country' => $channel->country?->only(['name', 'slug']),
             'category' => $channel->category?->only(['name', 'slug']), 'join_url' => $link?->availabilityStatus() === 'active' ? route('channels.join', $channel) : null,
+            'subscriber_data' => [
+                'count' => $snapshot?->sync_status === 'success' ? $snapshot->subscriber_count : null,
+                'status' => $snapshot?->sync_status ?? 'unavailable',
+                'observed_at' => $snapshot?->observed_at?->toIso8601String(),
+            ],
         ];
     }
 }

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Channel extends Model
 {
@@ -34,6 +35,11 @@ class Channel extends Model
     public function snapshots(): HasMany
     {
         return $this->hasMany(ChannelMetricSnapshot::class);
+    }
+
+    public function latestMetricSnapshot(): HasOne
+    {
+        return $this->hasOne(ChannelMetricSnapshot::class)->latestOfMany('observed_at');
     }
 
     public function changeRecords(): HasMany

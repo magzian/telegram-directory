@@ -3,6 +3,7 @@
 use App\Models\Category;
 use App\Models\Channel;
 use App\Models\ChannelLink;
+use App\Models\ChannelMetricSnapshot;
 use App\Models\Country;
 use Illuminate\Testing\Fluent\AssertableJson;
 
@@ -17,6 +18,15 @@ test('country directory only exposes live listings', function () {
 
     $this->get('/nigeria')->assertOk()->assertInertia(fn (AssertableJson $page) => $page
         ->component('Directory/Country')->has('channels', 1)->where('channels.0.slug', 'exotic-nigeria'));
+});
+
+test('channel details disclose authorized subscriber snapshots without treating unavailable data as zero', function () {
+    ChannelMetricSnapshot::create(['channel_id' => $this->channel->id, 'observed_at' => now(), 'subscriber_count' => 1234, 'source' => 'telegram_bot_api', 'sync_status' => 'success']);
+
+    $this->get(route('channels.show', $this->channel))
+        ->assertInertia(fn ($page) => $page
+            ->where('channel.subscriber_data.count', 1234)
+            ->where('channel.subscriber_data.status', 'success'));
 });
 
 test('join redirect records a click without claiming a confirmed join', function () {
