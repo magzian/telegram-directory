@@ -52,6 +52,11 @@ class Channel extends Model
         return $this->hasOne(ChannelSyncRun::class)->latestOfMany('started_at');
     }
 
+    public function telegramIntegrationReadiness(): HasOne
+    {
+        return $this->hasOne(TelegramIntegrationReadiness::class);
+    }
+
     public function changeRecords(): HasMany
     {
         return $this->hasMany(ChannelChangeRecord::class);

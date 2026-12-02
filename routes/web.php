@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ModerationQueueController;
 use App\Http\Controllers\Admin\OperationsDashboardController;
 use App\Http\Controllers\Admin\PartnerListingReviewController;
+use App\Http\Controllers\Admin\TelegramIntegrationReadinessController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\AdultAcknowledgementController;
 use App\Http\Controllers\AnalyticsConsentController;
@@ -52,6 +53,7 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::post('channels/import', [ChannelImportController::class, 'store'])->name('channels.import.store');
     Route::get('channels/import/template', [ChannelImportController::class, 'template'])->name('channels.import.template');
     Route::resource('channels', ChannelRegisterController::class)->except('show', 'destroy');
+    Route::post('channels/{channel}/telegram-readiness', [TelegramIntegrationReadinessController::class, 'store'])->name('channels.telegram-readiness.store');
     Route::post('channels/{channel}/snapshots', [ChannelMetricSnapshotController::class, 'store'])->name('channels.snapshots.store');
     Route::resource('countries', CountryPageController::class)->except('show', 'destroy');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');

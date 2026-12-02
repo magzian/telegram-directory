@@ -36,7 +36,7 @@ class ChannelRegisterController extends Controller
 
     public function edit(Channel $channel): Response
     {
-        $channel->load('links');
+        $channel->load(['links', 'telegramIntegrationReadiness', 'snapshots' => fn ($query) => $query->latest('observed_at')->limit(10)]);
 
         return $this->form($channel);
     }
@@ -53,7 +53,7 @@ class ChannelRegisterController extends Controller
         $primaryLink = $channel?->links->firstWhere('is_primary', true);
 
         return Inertia::render('Admin/Channels/Form', [
-            'channel' => $channel ? [...$channel->only(['id', 'title', 'slug', 'summary', 'description', 'telegram_chat_id', 'username', 'country_id', 'category_id', 'locale', 'city', 'owner_type', 'status', 'is_featured', 'feature_order']), 'primary_url' => $primaryLink?->url, 'link_is_active' => $primaryLink?->is_active ?? true] : null,
+            'channel' => $channel ? [...$channel->only(['id', 'title', 'slug', 'summary', 'description', 'telegram_chat_id', 'username', 'country_id', 'category_id', 'locale', 'city', 'owner_type', 'status', 'is_featured', 'feature_order']), 'primary_url' => $primaryLink?->url, 'link_is_active' => $primaryLink?->is_active ?? true, 'readiness' => $channel->telegramIntegrationReadiness?->only(['source', 'status', 'reason_code', 'notes', 'reviewed_at']), 'snapshots' => $channel->snapshots->map->only(['subscriber_count', 'post_count', 'source', 'sync_status', 'observed_at'])] : null,
             'countries' => Country::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
         ]);
