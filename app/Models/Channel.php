@@ -47,6 +47,11 @@ class Channel extends Model
         return $this->hasMany(ChannelSyncRun::class);
     }
 
+    public function latestSyncRun(): HasOne
+    {
+        return $this->hasOne(ChannelSyncRun::class)->latestOfMany('started_at');
+    }
+
     public function changeRecords(): HasMany
     {
         return $this->hasMany(ChannelChangeRecord::class);

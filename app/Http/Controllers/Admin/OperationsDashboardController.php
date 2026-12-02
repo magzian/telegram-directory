@@ -15,14 +15,27 @@ class OperationsDashboardController extends Controller
     {
         $linkIssues = Channel::query()->live()->with('links:id,channel_id,url,is_primary,is_active,expires_at,last_checked_at,last_check_status')->get()
             ->map(fn (Channel $channel) => $this->linkIssue($channel))->filter()->values();
+        $syncIssues = Channel::query()->with('latestSyncRun:id,channel_id,source,status,started_at,error_code')
+            ->get()->filter(fn (Channel $channel) => $channel->latestSyncRun && $channel->latestSyncRun->status !== 'success')
+            ->take(20)->map(fn (Channel $channel) => [
+                'id' => $channel->id,
+                'title' => $channel->title,
+                'slug' => $channel->slug,
+                'source' => $channel->latestSyncRun->source,
+                'status' => $channel->latestSyncRun->status,
+                'error_code' => $channel->latestSyncRun->error_code,
+                'started_at' => $channel->latestSyncRun->started_at->toIso8601String(),
+            ])->values();
 
         return Inertia::render('Admin/Operations/Index', [
             'summary' => [
                 'open_reports' => ModerationReport::query()->where('status', 'open')->count(),
                 'pending_partners' => Channel::query()->where('owner_type', 'partner')->where('status', 'pending_verification')->count(),
                 'link_issues' => $linkIssues->count(),
+                'sync_issues' => $syncIssues->count(),
             ],
             'linkIssues' => $linkIssues->all(),
+            'syncIssues' => $syncIssues->all(),
             'recentClicks' => ClickEventAggregate::query()->where('event_type', 'channel_join_click')->where('event_date', '>=', now()->subDays(6)->toDateString())
                 ->selectRaw('channel_id, country_id, SUM(count) as clicks')->groupBy('channel_id', 'country_id')->orderByDesc('clicks')->limit(20)
                 ->with(['channel:id,title,slug', 'country:id,name'])->get()

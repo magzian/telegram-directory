@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Channel;
+use App\Models\ChannelSyncRun;
 use App\Models\ClickEventAggregate;
 use App\Models\Country;
 use App\Models\ModerationReport;
@@ -40,4 +41,17 @@ test('directory operators can see automated link-check failures', function () {
 
     $this->actingAs($socials)->get(route('admin.operations.index'))
         ->assertInertia(fn (Assert $page) => $page->where('linkIssues.0.state', 'check_failed'));
+});
+
+test('directory operators can see channel sync permission gaps', function () {
+    $socials = User::factory()->create(['role' => 'socials']);
+    $country = Country::create(['name' => 'Nigeria', 'iso_code' => 'NG', 'slug' => 'nigeria']);
+    $channel = Channel::create(['title' => 'Exotic Nigeria', 'slug' => 'exotic-nigeria', 'summary' => 'Official community.', 'country_id' => $country->id]);
+    ChannelSyncRun::create(['channel_id' => $channel->id, 'source' => 'telegram_bot_api', 'status' => 'unavailable', 'started_at' => now(), 'error_code' => 'permission_missing']);
+
+    $this->actingAs($socials)->get(route('admin.operations.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('summary.sync_issues', 1)
+            ->where('syncIssues.0.status', 'unavailable')
+            ->where('syncIssues.0.error_code', 'permission_missing'));
 });
