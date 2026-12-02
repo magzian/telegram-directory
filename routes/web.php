@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChannelImportController;
+use App\Http\Controllers\Admin\ChannelMetricSnapshotController;
 use App\Http\Controllers\Admin\ChannelRegisterController;
 use App\Http\Controllers\Admin\CountryPageController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -51,16 +52,11 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::post('channels/import', [ChannelImportController::class, 'store'])->name('channels.import.store');
     Route::get('channels/import/template', [ChannelImportController::class, 'template'])->name('channels.import.template');
     Route::resource('channels', ChannelRegisterController::class)->except('show', 'destroy');
+    Route::post('channels/{channel}/snapshots', [ChannelMetricSnapshotController::class, 'store'])->name('channels.snapshots.store');
     Route::resource('countries', CountryPageController::class)->except('show', 'destroy');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::patch('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-});
-
-Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('users', [UserAccessController::class, 'index'])->name('users.index');
-    Route::post('users', [UserAccessController::class, 'store'])->name('users.store');
-    Route::patch('users/{user}', [UserAccessController::class, 'update'])->name('users.update');
 });
 
 Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
