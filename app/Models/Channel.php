@@ -42,6 +42,11 @@ class Channel extends Model
         return $this->hasOne(ChannelMetricSnapshot::class)->latestOfMany('observed_at');
     }
 
+    public function syncRuns(): HasMany
+    {
+        return $this->hasMany(ChannelSyncRun::class);
+    }
+
     public function changeRecords(): HasMany
     {
         return $this->hasMany(ChannelChangeRecord::class);
