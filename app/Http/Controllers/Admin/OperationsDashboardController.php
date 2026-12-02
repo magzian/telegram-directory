@@ -13,7 +13,7 @@ class OperationsDashboardController extends Controller
 {
     public function __invoke(): Response
     {
-        $linkIssues = Channel::query()->live()->with('links:id,channel_id,url,is_primary,is_active,expires_at')->get()
+        $linkIssues = Channel::query()->live()->with('links:id,channel_id,url,is_primary,is_active,expires_at,last_checked_at,last_check_status')->get()
             ->map(fn (Channel $channel) => $this->linkIssue($channel))->filter()->values();
 
         return Inertia::render('Admin/Operations/Index', [
@@ -35,6 +35,18 @@ class OperationsDashboardController extends Controller
         $link = $channel->links->firstWhere('is_primary', true);
         $state = $link?->availabilityStatus() ?? 'missing';
 
-        return $state === 'active' ? null : ['id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'state' => $state];
+        if ($state !== 'active') {
+            return ['id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'state' => $state];
+        }
+
+        if ($link->last_check_status !== null && $link->last_check_status >= 400) {
+            return ['id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'state' => 'check_failed'];
+        }
+
+        if ($link->last_checked_at?->lt(now()->subDay())) {
+            return ['id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'state' => 'check_stale'];
+        }
+
+        return null;
     }
 }

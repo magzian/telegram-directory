@@ -31,3 +31,13 @@ test('viewers cannot access directory operations', function () {
         ->get(route('admin.operations.index'))
         ->assertForbidden();
 });
+
+test('directory operators can see automated link-check failures', function () {
+    $socials = User::factory()->create(['role' => 'socials']);
+    $country = Country::create(['name' => 'Nigeria', 'iso_code' => 'NG', 'slug' => 'nigeria']);
+    $channel = Channel::create(['title' => 'Exotic Nigeria', 'slug' => 'exotic-nigeria', 'summary' => 'Official community.', 'country_id' => $country->id, 'status' => 'live']);
+    $channel->links()->create(['url' => 'https://t.me/exoticnigeria', 'is_primary' => true, 'is_active' => true, 'last_checked_at' => now(), 'last_check_status' => 500]);
+
+    $this->actingAs($socials)->get(route('admin.operations.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('linkIssues.0.state', 'check_failed'));
+});
