@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChannelImportController;
+use App\Http\Controllers\Admin\ChannelMetricCollectionController;
 use App\Http\Controllers\Admin\ChannelMetricSnapshotController;
 use App\Http\Controllers\Admin\ChannelRegisterController;
 use App\Http\Controllers\Admin\CountryPageController;
@@ -55,6 +56,7 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::resource('channels', ChannelRegisterController::class)->except('show', 'destroy');
     Route::post('channels/{channel}/telegram-readiness', [TelegramIntegrationReadinessController::class, 'store'])->name('channels.telegram-readiness.store');
     Route::post('channels/{channel}/snapshots', [ChannelMetricSnapshotController::class, 'store'])->name('channels.snapshots.store');
+    Route::post('channels/{channel}/collect-metrics', [ChannelMetricCollectionController::class, 'store'])->name('channels.collect-metrics.store');
     Route::resource('countries', CountryPageController::class)->except('show', 'destroy');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');

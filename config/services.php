@@ -44,6 +44,10 @@ return [
 
     'directory' => [
         'super_admin_email' => env('DIRECTORY_SUPER_ADMIN_EMAIL'),
+        'telegram_collection' => [
+            'enabled' => env('TELEGRAM_COLLECTION_ENABLED', false),
+            'queue' => env('TELEGRAM_COLLECTION_QUEUE', 'telegram-collection'),
+        ],
     ],
 
 ];
