@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ModerationQueueController;
 use App\Http\Controllers\Admin\OperationsDashboardController;
 use App\Http\Controllers\Admin\PartnerListingReviewController;
+use App\Http\Controllers\Admin\PartnerSubmissionController;
 use App\Http\Controllers\Admin\TelegramIntegrationReadinessController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\AdultAcknowledgementController;
@@ -83,6 +84,12 @@ Route::middleware(['auth', 'directory-role:moderator,admin'])->prefix('admin')->
     Route::patch('moderation/{report}', [ModerationQueueController::class, 'resolve'])->name('moderation.resolve');
     Route::get('partner-reviews', [PartnerListingReviewController::class, 'index'])->name('partner-reviews.index');
     Route::patch('partner-reviews/{channel}', [PartnerListingReviewController::class, 'review'])->name('partner-reviews.review');
+});
+
+Route::middleware(['auth', 'directory-role:socials,moderator,admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('partner-submissions', [PartnerSubmissionController::class, 'index'])->name('partner-submissions.index');
+    Route::post('partner-submissions', [PartnerSubmissionController::class, 'store'])->name('partner-submissions.store');
+    Route::post('partner-agreements', [PartnerSubmissionController::class, 'storeAgreement'])->name('partner-agreements.store');
 });
 
 Route::get('/admin/operations', OperationsDashboardController::class)

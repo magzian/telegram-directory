@@ -37,6 +37,16 @@ class Channel extends Model
         return $this->hasMany(ChannelInviteLink::class);
     }
 
+    public function partnerSubmission(): HasOne
+    {
+        return $this->hasOne(PartnerListingSubmission::class);
+    }
+
+    public function partnerAgreements(): HasMany
+    {
+        return $this->hasMany(PartnerCrossPromotionAgreement::class);
+    }
+
     public function snapshots(): HasMany
     {
         return $this->hasMany(ChannelMetricSnapshot::class);
