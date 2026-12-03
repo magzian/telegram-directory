@@ -32,6 +32,11 @@ class Channel extends Model
         return $this->hasMany(ChannelLink::class);
     }
 
+    public function inviteLinks(): HasMany
+    {
+        return $this->hasMany(ChannelInviteLink::class);
+    }
+
     public function snapshots(): HasMany
     {
         return $this->hasMany(ChannelMetricSnapshot::class);

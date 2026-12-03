@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChannelImportController;
+use App\Http\Controllers\Admin\ChannelInviteLinkController;
 use App\Http\Controllers\Admin\ChannelMetricCollectionController;
 use App\Http\Controllers\Admin\ChannelMetricSnapshotController;
 use App\Http\Controllers\Admin\ChannelRegisterController;
@@ -34,6 +35,7 @@ Route::get('/reporting-policy', [LegalPolicyController::class, 'reporting'])->na
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/channel/{channel:slug}', [DirectoryController::class, 'channel'])->name('channels.show');
 Route::get('/channel/{channel:slug}/join', ChannelJoinController::class)->middleware('throttle:60,1')->name('channels.join');
+Route::get('/channel/{channel:slug}/join/{inviteLink:code}', ChannelJoinController::class)->scopeBindings()->middleware('throttle:60,1')->name('channels.join.invite');
 Route::post('/channel/{channel:slug}/reports', [ChannelReportController::class, 'store'])->middleware('throttle:10,1')->name('channels.reports.store');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
@@ -57,6 +59,9 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::post('channels/{channel}/telegram-readiness', [TelegramIntegrationReadinessController::class, 'store'])->name('channels.telegram-readiness.store');
     Route::post('channels/{channel}/snapshots', [ChannelMetricSnapshotController::class, 'store'])->name('channels.snapshots.store');
     Route::post('channels/{channel}/collect-metrics', [ChannelMetricCollectionController::class, 'store'])->name('channels.collect-metrics.store');
+    Route::get('channels/{channel}/invite-links', [ChannelInviteLinkController::class, 'index'])->name('channels.invite-links.index');
+    Route::post('channels/{channel}/invite-links', [ChannelInviteLinkController::class, 'store'])->name('channels.invite-links.store');
+    Route::patch('channels/{channel}/invite-links/{inviteLink}', [ChannelInviteLinkController::class, 'update'])->scopeBindings()->name('channels.invite-links.update');
     Route::resource('countries', CountryPageController::class)->except('show', 'destroy');
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
