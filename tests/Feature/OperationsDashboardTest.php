@@ -4,6 +4,7 @@ use App\Models\Channel;
 use App\Models\ChannelSyncRun;
 use App\Models\ClickEventAggregate;
 use App\Models\Country;
+use App\Models\DirectoryOperationAlert;
 use App\Models\ModerationReport;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -54,4 +55,17 @@ test('directory operators can see channel sync permission gaps', function () {
             ->where('summary.sync_issues', 1)
             ->where('syncIssues.0.status', 'unavailable')
             ->where('syncIssues.0.error_code', 'permission_missing'));
+});
+
+test('directory operators can see open operational alerts', function () {
+    $socials = User::factory()->create(['role' => 'socials']);
+    $country = Country::create(['name' => 'Nigeria', 'iso_code' => 'NG', 'slug' => 'nigeria']);
+    $channel = Channel::create(['title' => 'Exotic Nigeria', 'slug' => 'exotic-nigeria', 'summary' => 'Official community.', 'country_id' => $country->id]);
+    DirectoryOperationAlert::create(['channel_id' => $channel->id, 'fingerprint' => "channel_sync:{$channel->id}", 'type' => 'channel_sync', 'severity' => 'critical', 'message' => 'Channel metric sync is failed.', 'status' => 'open', 'detected_at' => now()]);
+
+    $this->actingAs($socials)->get(route('admin.operations.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('summary.open_alerts', 1)
+            ->where('operationAlerts.0.severity', 'critical')
+            ->where('operationAlerts.0.channel.slug', 'exotic-nigeria'));
 });

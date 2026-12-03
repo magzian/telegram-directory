@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Channel;
 use App\Models\ClickEventAggregate;
+use App\Models\DirectoryOperationAlert;
 use App\Models\ModerationReport;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,6 +27,20 @@ class OperationsDashboardController extends Controller
                 'error_code' => $channel->latestSyncRun->error_code,
                 'started_at' => $channel->latestSyncRun->started_at->toIso8601String(),
             ])->values();
+        $operationAlerts = DirectoryOperationAlert::query()
+            ->where('status', 'open')
+            ->with('channel:id,title,slug')
+            ->latest('detected_at')
+            ->limit(20)
+            ->get()
+            ->map(fn (DirectoryOperationAlert $alert) => [
+                'id' => $alert->id,
+                'type' => $alert->type,
+                'severity' => $alert->severity,
+                'message' => $alert->message,
+                'detected_at' => $alert->detected_at->toIso8601String(),
+                'channel' => $alert->channel?->only(['title', 'slug']),
+            ]);
 
         return Inertia::render('Admin/Operations/Index', [
             'summary' => [
@@ -33,9 +48,11 @@ class OperationsDashboardController extends Controller
                 'pending_partners' => Channel::query()->where('owner_type', 'partner')->where('status', 'pending_verification')->count(),
                 'link_issues' => $linkIssues->count(),
                 'sync_issues' => $syncIssues->count(),
+                'open_alerts' => $operationAlerts->count(),
             ],
             'linkIssues' => $linkIssues->all(),
             'syncIssues' => $syncIssues->all(),
+            'operationAlerts' => $operationAlerts->all(),
             'recentClicks' => ClickEventAggregate::query()->where('event_type', 'channel_join_click')->where('event_date', '>=', now()->subDays(6)->toDateString())
                 ->selectRaw('channel_id, country_id, SUM(count) as clicks')->groupBy('channel_id', 'country_id')->orderByDesc('clicks')->limit(20)
                 ->with(['channel:id,title,slug', 'country:id,name'])->get()

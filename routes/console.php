@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('directory:verify-links')->hourly()->withoutOverlapping();
+Schedule::command('directory:check-operational-alerts')->hourly()->withoutOverlapping();
