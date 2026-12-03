@@ -2,7 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
-defineProps({ summary: Object, linkIssues: Array, syncIssues: Array, operationAlerts: Array, recentClicks: Array });
+defineProps({ summary: Object, linkIssues: Array, syncIssues: Array, operationAlerts: Array, growthSignals: Array, recentClicks: Array });
 </script>
 
 <template>
@@ -23,6 +23,12 @@ defineProps({ summary: Object, linkIssues: Array, syncIssues: Array, operationAl
                     <div class="border-b p-5"><h3 class="font-semibold text-gray-900">Operational data alerts</h3><p class="mt-1 text-sm text-gray-500">Automatically tracked sync failures and stale metric snapshots. Alerts resolve when the condition clears.</p></div>
                     <ul v-if="operationAlerts.length" class="divide-y"><li v-for="alert in operationAlerts" :key="alert.id" class="flex flex-wrap items-center justify-between gap-3 p-5"><div><p class="font-medium text-gray-900">{{ alert.channel?.title ?? 'Removed channel' }}</p><p class="text-sm text-gray-500">{{ alert.message }} · {{ new Date(alert.detected_at).toLocaleString() }}</p></div><span :class="alert.severity === 'critical' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700'" class="rounded-full px-3 py-1 text-xs font-semibold capitalize">{{ alert.severity }}</span></li></ul>
                     <p v-else class="p-5 text-sm text-gray-500">No open operational data alerts.</p>
+                </section>
+
+                <section class="rounded-lg bg-white shadow-sm">
+                    <div class="border-b p-5"><h3 class="font-semibold text-gray-900">Internal subscriber-growth signals</h3><p class="mt-1 text-sm text-gray-500">Derived only from successful aggregate snapshots with a matching baseline. These are not public rankings.</p></div>
+                    <table v-if="growthSignals.length" class="min-w-full text-sm"><thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500"><tr><th class="px-5 py-3">Channel</th><th class="px-5 py-3 text-right">Current subscribers</th><th class="px-5 py-3 text-right">7-day change</th><th class="px-5 py-3 text-right">30-day change</th></tr></thead><tbody class="divide-y"><tr v-for="signal in growthSignals" :key="signal.id"><td class="px-5 py-4 font-medium text-gray-900">{{ signal.title }}</td><td class="px-5 py-4 text-right text-gray-700">{{ signal.current_subscribers.toLocaleString() }}</td><td class="px-5 py-4 text-right text-gray-700">{{ signal.growth_7d ? `${signal.growth_7d.subscriber_delta >= 0 ? '+' : ''}${signal.growth_7d.subscriber_delta.toLocaleString()} (${signal.growth_7d.percent === null ? '—' : `${signal.growth_7d.percent}%`})` : 'Insufficient history' }}</td><td class="px-5 py-4 text-right text-gray-700">{{ signal.growth_30d ? `${signal.growth_30d.subscriber_delta >= 0 ? '+' : ''}${signal.growth_30d.subscriber_delta.toLocaleString()} (${signal.growth_30d.percent === null ? '—' : `${signal.growth_30d.percent}%`})` : 'Insufficient history' }}</td></tr></tbody></table>
+                    <p v-else class="p-5 text-sm text-gray-500">No channels have enough successful snapshot history for a growth signal.</p>
                 </section>
 
                 <section class="rounded-lg bg-white shadow-sm">

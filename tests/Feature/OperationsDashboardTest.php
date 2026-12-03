@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Channel;
+use App\Models\ChannelMetricSnapshot;
 use App\Models\ChannelSyncRun;
 use App\Models\ClickEventAggregate;
 use App\Models\Country;
@@ -68,4 +69,18 @@ test('directory operators can see open operational alerts', function () {
             ->where('summary.open_alerts', 1)
             ->where('operationAlerts.0.severity', 'critical')
             ->where('operationAlerts.0.channel.slug', 'exotic-nigeria'));
+});
+
+test('directory operators can see internal growth signals with sufficient snapshot history', function () {
+    $socials = User::factory()->create(['role' => 'socials']);
+    $country = Country::create(['name' => 'Nigeria', 'iso_code' => 'NG', 'slug' => 'nigeria']);
+    $channel = Channel::create(['title' => 'Exotic Nigeria', 'slug' => 'exotic-nigeria', 'summary' => 'Official community.', 'country_id' => $country->id, 'status' => 'live']);
+    ChannelMetricSnapshot::create(['channel_id' => $channel->id, 'observed_at' => now()->subDays(7), 'subscriber_count' => 100, 'source' => 'manual_authorized_review', 'sync_status' => 'success']);
+    ChannelMetricSnapshot::create(['channel_id' => $channel->id, 'observed_at' => now(), 'subscriber_count' => 125, 'source' => 'manual_authorized_review', 'sync_status' => 'success']);
+
+    $this->actingAs($socials)->get(route('admin.operations.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('growthSignals.0.slug', 'exotic-nigeria')
+            ->where('growthSignals.0.growth_7d.subscriber_delta', 25)
+            ->where('growthSignals.0.growth_30d', null));
 });

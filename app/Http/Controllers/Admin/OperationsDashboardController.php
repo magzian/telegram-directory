@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\ChannelGrowthCalculator;
 use App\Http\Controllers\Controller;
 use App\Models\Channel;
 use App\Models\ClickEventAggregate;
@@ -12,7 +13,7 @@ use Inertia\Response;
 
 class OperationsDashboardController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(ChannelGrowthCalculator $growthCalculator): Response
     {
         $linkIssues = Channel::query()->live()->with('links:id,channel_id,url,is_primary,is_active,expires_at,last_checked_at,last_check_status')->get()
             ->map(fn (Channel $channel) => $this->linkIssue($channel))->filter()->values();
@@ -41,6 +42,24 @@ class OperationsDashboardController extends Controller
                 'detected_at' => $alert->detected_at->toIso8601String(),
                 'channel' => $alert->channel?->only(['title', 'slug']),
             ]);
+        $growthSignals = Channel::query()
+            ->live()
+            ->has('snapshots')
+            ->with(['snapshots' => fn ($query) => $query
+                ->where('sync_status', 'success')
+                ->whereNotNull('subscriber_count')
+                ->where('observed_at', '>=', now()->subDays(61))
+                ->select(['id', 'channel_id', 'observed_at', 'subscriber_count', 'sync_status'])])
+            ->get(['id', 'title', 'slug'])
+            ->map(function (Channel $channel) use ($growthCalculator): array {
+                $growth = $growthCalculator->summarize($channel->snapshots);
+
+                return [...$channel->only(['id', 'title', 'slug']), ...$growth];
+            })
+            ->filter(fn (array $signal): bool => $signal['growth_7d'] !== null || $signal['growth_30d'] !== null)
+            ->sortByDesc(fn (array $signal): int => $signal['growth_7d']['subscriber_delta'] ?? PHP_INT_MIN)
+            ->take(10)
+            ->values();
 
         return Inertia::render('Admin/Operations/Index', [
             'summary' => [
@@ -53,6 +72,7 @@ class OperationsDashboardController extends Controller
             'linkIssues' => $linkIssues->all(),
             'syncIssues' => $syncIssues->all(),
             'operationAlerts' => $operationAlerts->all(),
+            'growthSignals' => $growthSignals->all(),
             'recentClicks' => ClickEventAggregate::query()->where('event_type', 'channel_join_click')->where('event_date', '>=', now()->subDays(6)->toDateString())
                 ->selectRaw('channel_id, country_id, SUM(count) as clicks')->groupBy('channel_id', 'country_id')->orderByDesc('clicks')->limit(20)
                 ->with(['channel:id,title,slug', 'country:id,name'])->get()
