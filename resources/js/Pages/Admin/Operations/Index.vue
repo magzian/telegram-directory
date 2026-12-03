@@ -8,7 +8,7 @@ defineProps({ summary: Object, linkIssues: Array, syncIssues: Array, operationAl
 <template>
     <Head title="Directory operations" />
     <AuthenticatedLayout>
-        <template #header><h2 class="text-xl font-semibold text-gray-800">Directory operations</h2></template>
+        <template #header><div class="flex items-center justify-between"><h2 class="text-xl font-semibold text-gray-800">Directory operations</h2><Link :href="route('admin.campaign-placements.index')" class="text-sm font-semibold text-indigo-600">Campaign placements</Link></div></template>
         <main class="py-8">
             <div class="mx-auto max-w-6xl space-y-8 px-4 sm:px-6 lg:px-8">
                 <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

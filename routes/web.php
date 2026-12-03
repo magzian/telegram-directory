@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CampaignPlacementController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ChannelImportController;
 use App\Http\Controllers\Admin\ChannelInviteLinkController;
@@ -66,6 +67,9 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::patch('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::get('campaign-placements', [CampaignPlacementController::class, 'index'])->name('campaign-placements.index');
+    Route::post('campaign-placements', [CampaignPlacementController::class, 'store'])->name('campaign-placements.store');
+    Route::patch('campaign-placements/{campaignPlacement}', [CampaignPlacementController::class, 'update'])->name('campaign-placements.update');
 });
 
 Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
