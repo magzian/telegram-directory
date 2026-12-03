@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ChannelMetricSnapshotController;
 use App\Http\Controllers\Admin\ChannelRegisterController;
 use App\Http\Controllers\Admin\CountryPageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FeaturedPlacementController;
 use App\Http\Controllers\Admin\ModerationQueueController;
 use App\Http\Controllers\Admin\OperationsDashboardController;
 use App\Http\Controllers\Admin\PartnerListingReviewController;
@@ -71,6 +72,8 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::get('campaign-placements', [CampaignPlacementController::class, 'index'])->name('campaign-placements.index');
     Route::post('campaign-placements', [CampaignPlacementController::class, 'store'])->name('campaign-placements.store');
     Route::patch('campaign-placements/{campaignPlacement}', [CampaignPlacementController::class, 'update'])->name('campaign-placements.update');
+    Route::get('featured-placements', [FeaturedPlacementController::class, 'index'])->name('featured-placements.index');
+    Route::post('featured-placements', [FeaturedPlacementController::class, 'store'])->name('featured-placements.store');
 });
 
 Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {

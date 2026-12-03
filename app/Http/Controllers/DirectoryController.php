@@ -16,7 +16,7 @@ class DirectoryController extends Controller
     {
         return Inertia::render('Directory/Home', [
             'countries' => Country::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
-            'featuredChannels' => $this->channels(Channel::query()->live()->where('is_featured', true)->orderBy('feature_order')),
+            'featuredChannels' => $this->channels(Channel::query()->live()->publicFeatured()->orderBy('feature_order')),
             'seo' => ['canonical_url' => route('home'), 'robots' => 'index,follow'],
         ]);
     }
@@ -38,7 +38,8 @@ class DirectoryController extends Controller
             ->when($filters['category'] ?? null, fn ($query, $category) => $query->whereHas('category', fn ($categories) => $categories->where('slug', $category)))
             ->when($filters['language'] ?? null, fn ($query, $language) => $query->where('locale', $language))
             ->orderByRaw("case when owner_type = 'exotic' then 0 else 1 end")
-            ->orderByDesc('is_featured')->orderBy('feature_order');
+            ->orderByRaw("case when is_featured = ? and (owner_type = 'exotic' or (owner_type = 'partner' and featured_starts_at <= ? and featured_ends_at > ?)) then 1 else 0 end desc", [true, now(), now()])
+            ->orderBy('feature_order');
 
         return Inertia::render('Directory/Country', [
             'country' => [...$country->only(['name', 'slug', 'default_locale']), 'intro' => $content?->intro, 'meta_title' => $content?->meta_title, 'meta_description' => $content?->meta_description],
@@ -83,7 +84,7 @@ class DirectoryController extends Controller
 
         return [
             'id' => $channel->id, 'title' => $channel->title, 'slug' => $channel->slug, 'summary' => $channel->summary,
-            'description' => $channel->description, 'owner_type' => $channel->owner_type, 'is_featured' => $channel->is_featured,
+            'description' => $channel->description, 'owner_type' => $channel->owner_type, 'is_featured' => $channel->isFeatureActive(),
             'last_verified_at' => $channel->last_verified_at?->toIso8601String(), 'country' => $channel->country?->only(['name', 'slug']),
             'category' => $channel->category?->only(['name', 'slug']), 'join_url' => $link?->availabilityStatus() === 'active' ? route('channels.join', $channel) : null,
             'subscriber_data' => [
