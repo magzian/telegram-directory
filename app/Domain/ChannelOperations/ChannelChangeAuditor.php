@@ -14,7 +14,7 @@ class ChannelChangeAuditor
         $link = ChannelLink::query()->where('channel_id', $channel->id)->where('is_primary', true)->first();
 
         return [
-            ...$channel->only(['telegram_chat_id', 'username', 'title', 'slug', 'summary', 'description', 'locale', 'country_id', 'category_id', 'city', 'owner_type', 'status', 'is_featured', 'feature_order']),
+            ...$channel->only(['telegram_chat_id', 'username', 'title', 'slug', 'summary', 'description', 'locale', 'country_id', 'category_id', 'city', 'owner_type', 'status', 'is_featured', 'feature_order', 'featured_starts_at', 'featured_ends_at']),
             'primary_url' => $link?->url,
             'link_is_active' => $link?->is_active,
         ];
