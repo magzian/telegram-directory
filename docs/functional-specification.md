@@ -96,6 +96,14 @@ Every channel has an immutable internal ID, country, category, language, owner t
 
 No collector may ingest Telegram member identities, private messages, or private content. Store only the minimum aggregate data needed for approved metrics.
 
+### Telegram publishing
+
+| ID | Requirement | Release | Acceptance signal |
+| --- | --- | --- | --- |
+| BOT-01 | Internal approval-controlled text publishing to an Exotic-owned channel through the Telegram Bot API | Foundation complete; production configuration gate | A Socials draft needs administrator approval; only a live channel with a reviewed Bot API readiness record can be queued; successful delivery records Telegram’s message ID; failed/uncertain delivery requires manual channel verification before a new draft is sent |
+
+BOT-01 stores post copy and an optional approved Telegram-to-Exotic call-to-action link internally. It does not show post copy on public directory pages, consume incoming updates, ingest member identities, or retry sends automatically: a timed-out request may already have produced a message, so duplicate avoidance takes priority over blind retry. The bot token stays in the production environment only, and `TELEGRAM_POSTING_ENABLED` remains false until Socials has confirmed the bot’s administrator rights in each target channel.
+
 ### Partner and commercial workflow
 
 | ID | Requirement | Release | Acceptance signal |

@@ -17,6 +17,7 @@ const items = computed(() => [
     { label: 'Partner reviews', icon: '◇', href: route('admin.partner-reviews.index'), active: 'admin.partner-reviews.*', show: canModerate.value },
     { label: 'Partner workflow', icon: '◐', href: route('admin.partner-submissions.index'), active: 'admin.partner-submissions.*|admin.partner-agreements.*', show: canManage.value || canModerate.value },
     { label: 'Featured placements', icon: '★', href: route('admin.featured-placements.index'), active: 'admin.featured-placements.*', show: canManage.value },
+    { label: 'Telegram posting', icon: '✦', href: route('admin.telegram-posts.index'), active: 'admin.telegram-posts.*', show: canManage.value },
     { label: 'User access', icon: '◉', href: route('admin.users.index'), active: 'admin.users.*', show: canAdminister.value },
 ]);
 const active = (item) => item.active.split('|').some((name) => route().current(name));

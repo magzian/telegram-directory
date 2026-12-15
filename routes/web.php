@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ModerationQueueController;
 use App\Http\Controllers\Admin\OperationsDashboardController;
 use App\Http\Controllers\Admin\PartnerListingReviewController;
 use App\Http\Controllers\Admin\PartnerSubmissionController;
+use App\Http\Controllers\Admin\TelegramChannelPostController;
 use App\Http\Controllers\Admin\TelegramIntegrationReadinessController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\AdultAcknowledgementController;
@@ -76,12 +77,16 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::patch('campaign-placements/{campaignPlacement}', [CampaignPlacementController::class, 'update'])->name('campaign-placements.update');
     Route::get('featured-placements', [FeaturedPlacementController::class, 'index'])->name('featured-placements.index');
     Route::post('featured-placements', [FeaturedPlacementController::class, 'store'])->name('featured-placements.store');
+    Route::get('telegram-posts', [TelegramChannelPostController::class, 'index'])->name('telegram-posts.index');
+    Route::post('telegram-posts', [TelegramChannelPostController::class, 'store'])->name('telegram-posts.store');
 });
 
 Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('users', [UserAccessController::class, 'index'])->name('users.index');
     Route::post('users', [UserAccessController::class, 'store'])->name('users.store');
     Route::patch('users/{user}', [UserAccessController::class, 'update'])->name('users.update');
+    Route::patch('telegram-posts/{telegramChannelPost}/approve', [TelegramChannelPostController::class, 'approve'])->name('telegram-posts.approve');
+    Route::post('telegram-posts/{telegramChannelPost}/publish', [TelegramChannelPostController::class, 'publish'])->name('telegram-posts.publish');
 });
 
 Route::middleware(['auth', 'directory-role:moderator,admin'])->prefix('admin')->name('admin.')->group(function () {

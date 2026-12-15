@@ -48,6 +48,11 @@ return [
             'enabled' => env('TELEGRAM_COLLECTION_ENABLED', false),
             'queue' => env('TELEGRAM_COLLECTION_QUEUE', 'telegram-collection'),
         ],
+        'telegram_posting' => [
+            'enabled' => env('TELEGRAM_POSTING_ENABLED', false),
+            'token' => env('TELEGRAM_POSTING_BOT_TOKEN'),
+            'queue' => env('TELEGRAM_POSTING_QUEUE', 'telegram-posting'),
+        ],
     ],
 
 ];

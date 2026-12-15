@@ -72,6 +72,11 @@ class Channel extends Model
         return $this->hasOne(TelegramIntegrationReadiness::class);
     }
 
+    public function telegramPosts(): HasMany
+    {
+        return $this->hasMany(TelegramChannelPost::class);
+    }
+
     public function changeRecords(): HasMany
     {
         return $this->hasMany(ChannelChangeRecord::class);
