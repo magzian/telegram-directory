@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TelegramChannelPost extends Model
 {
-    protected $fillable = ['channel_id', 'author_id', 'approved_by', 'body', 'cta_url', 'status', 'scheduled_at', 'published_at', 'telegram_message_id', 'failure_code', 'failure_message'];
+    protected $fillable = ['telegram_post_template_id', 'telegram_post_campaign_id', 'channel_id', 'author_id', 'approved_by', 'body', 'cta_url', 'button_label', 'media_path', 'media_type', 'media_name', 'status', 'scheduled_at', 'published_at', 'telegram_message_id', 'failure_code', 'failure_message'];
 
     protected function casts(): array
     {
@@ -17,6 +17,16 @@ class TelegramChannelPost extends Model
     public function channel(): BelongsTo
     {
         return $this->belongsTo(Channel::class);
+    }
+
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(TelegramPostTemplate::class, 'telegram_post_template_id');
+    }
+
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(TelegramPostCampaign::class, 'telegram_post_campaign_id');
     }
 
     public function author(): BelongsTo
@@ -31,6 +41,6 @@ class TelegramChannelPost extends Model
 
     public function messageText(): string
     {
-        return trim(implode("\n\n", array_filter([$this->body, $this->cta_url])));
+        return trim(implode("\n\n", array_filter([$this->body, $this->button_label ? null : $this->cta_url])));
     }
 }

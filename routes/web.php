@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\PartnerListingReviewController;
 use App\Http\Controllers\Admin\PartnerSubmissionController;
 use App\Http\Controllers\Admin\TelegramChannelPostController;
 use App\Http\Controllers\Admin\TelegramIntegrationReadinessController;
+use App\Http\Controllers\Admin\TelegramPostCampaignController;
+use App\Http\Controllers\Admin\TelegramPostTemplateController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\AdultAcknowledgementController;
 use App\Http\Controllers\AnalyticsConsentController;
@@ -79,6 +81,8 @@ Route::middleware(['auth', 'directory-role:socials,admin'])->prefix('admin')->na
     Route::post('featured-placements', [FeaturedPlacementController::class, 'store'])->name('featured-placements.store');
     Route::get('telegram-posts', [TelegramChannelPostController::class, 'index'])->name('telegram-posts.index');
     Route::post('telegram-posts', [TelegramChannelPostController::class, 'store'])->name('telegram-posts.store');
+    Route::post('telegram-post-templates', [TelegramPostTemplateController::class, 'store'])->name('telegram-post-templates.store');
+    Route::post('telegram-post-campaigns', [TelegramPostCampaignController::class, 'store'])->name('telegram-post-campaigns.store');
 });
 
 Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -87,6 +91,9 @@ Route::middleware(['auth', 'directory-role:admin'])->prefix('admin')->name('admi
     Route::patch('users/{user}', [UserAccessController::class, 'update'])->name('users.update');
     Route::patch('telegram-posts/{telegramChannelPost}/approve', [TelegramChannelPostController::class, 'approve'])->name('telegram-posts.approve');
     Route::post('telegram-posts/{telegramChannelPost}/publish', [TelegramChannelPostController::class, 'publish'])->name('telegram-posts.publish');
+    Route::patch('telegram-post-templates/{telegramPostTemplate}/approve', [TelegramPostTemplateController::class, 'approve'])->name('telegram-post-templates.approve');
+    Route::patch('telegram-post-campaigns/{telegramPostCampaign}/activate', [TelegramPostCampaignController::class, 'activate'])->name('telegram-post-campaigns.activate');
+    Route::patch('telegram-post-campaigns/{telegramPostCampaign}/pause', [TelegramPostCampaignController::class, 'pause'])->name('telegram-post-campaigns.pause');
 });
 
 Route::middleware(['auth', 'directory-role:moderator,admin'])->prefix('admin')->name('admin.')->group(function () {

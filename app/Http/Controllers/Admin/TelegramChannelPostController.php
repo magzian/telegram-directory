@@ -9,6 +9,8 @@ use App\Http\Requests\StoreTelegramChannelPostRequest;
 use App\Jobs\PublishTelegramChannelPost;
 use App\Models\Channel;
 use App\Models\TelegramChannelPost;
+use App\Models\TelegramPostCampaign;
+use App\Models\TelegramPostTemplate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +24,10 @@ class TelegramChannelPostController extends Controller
         return Inertia::render('Admin/TelegramPosts/Index', [
             'postingEnabled' => TelegramPostPublisher::isEnabled(),
             'eligibleChannels' => $this->eligibleChannels()->get(['id', 'title', 'telegram_chat_id']),
+            'templates' => TelegramPostTemplate::query()->with(['author:id,name', 'approver:id,name'])->latest()->get()
+                ->map(fn (TelegramPostTemplate $template) => [...$template->only(['id', 'name', 'body', 'cta_url', 'button_label', 'media_name', 'media_type', 'status', 'reviewed_at']), 'author' => $template->author?->only(['name']), 'approver' => $template->approver?->only(['name'])]),
+            'campaigns' => TelegramPostCampaign::query()->with(['channels:id,title', 'templates:id,name', 'author:id,name', 'approver:id,name'])->latest()->get()
+                ->map(fn (TelegramPostCampaign $campaign) => [...$campaign->only(['id', 'name', 'status', 'interval_minutes', 'starts_at', 'ends_at', 'next_run_at', 'last_dispatched_at']), 'channels' => $campaign->channels->map->only(['id', 'title']), 'templates' => $campaign->templates->map->only(['id', 'name']), 'author' => $campaign->author?->only(['name']), 'approver' => $campaign->approver?->only(['name'])]),
             'posts' => TelegramChannelPost::query()
                 ->with(['channel:id,title,telegram_chat_id', 'author:id,name', 'approver:id,name'])
                 ->latest()

@@ -32,7 +32,7 @@ The original document assigns Socials ownership of Telegram posting and requires
 
 Initial scope:
 
-- Implemented foundation: internal text drafts, administrator approval, an optional scheduled time, a dedicated queue, Bot API delivery, delivery/failure history, and per-channel readiness checks.
+- Implemented foundation: internal text/media/button templates, administrator template and campaign approval, multi-channel campaigns with random approved-template selection, optional end date and repeating interval, dedicated queue, Bot API delivery, delivery/failure history, and per-channel readiness checks.
 - Draft text posts for an eligible Exotic-owned channel with an optional approved CTA URL.
 - Socials creates drafts; an administrator approves and can publish immediately or schedule a future post.
 - A queued job sends only an approved post through the Telegram Bot API after verifying channel, permission-readiness, environment configuration, and scheduled time.
@@ -43,7 +43,7 @@ Follow-on scope:
 
 - Receive permitted `channel_post` and `edited_channel_post` updates and reconcile them against directory-published posts.
 - Record approved minimal post metadata, then permitted reaction/view/forward snapshots where access allows.
-- Add content templates, asset approval, campaign-specific CTA/UTM validation, renewal/reminder notifications, and post-performance reporting only after permissions and content-compliance rules are approved.
+- Add campaign-specific CTA/UTM allow-lists, asset-virus scanning, revisions, renewal/reminder notifications, and post-performance reporting only after permissions and content-compliance rules are approved.
 
 Acceptance evidence: a bot that is an administrator in a non-production test channel receives exactly one approved scheduled post; an unavailable permission, disabled integration, or failed Telegram API response does not create a duplicate post and leaves a visible failure state.
 
